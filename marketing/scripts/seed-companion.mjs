@@ -28,12 +28,10 @@ project.scene={backdrop:'solid',span:false,decoration:'none',shadow:40,glow:0,ti
 const hero=page('hero','no-device',night,{
   imageElements:[image('night-scene','night-scene.svg',-20,990,1360,1255,0,2,{edge:'top',amount:15}),panel('activity',65,2225,1190,545)],
 });
-hero.textElements.push(text('requirement',copy.hero.note,100,915,1120,100,38,'#BED4C9',400,1.15,0));
 
 project.slidesByDevice.iphone=[
-  hero,
   page('pocket','hero',paper,{
-    headlineSize:156,bodyRect:rect(100,765,1120,180),screenshot:'/screenshots/apple/iphone/{locale}/01-nearby.png',
+    headlineSize:150,bodyRect:rect(100,700,1120,180),screenshot:'/screenshots/apple/iphone/{locale}/01-nearby.png',
     transforms:{caption:rect(0,0,1,1),device:rect(500,1080,740,1609,5,7)},
     imageElements:[image('pocket','pocket.png',-160,1070,1450,1812,0,2,{edge:'top',amount:20})],
   }),
@@ -42,6 +40,7 @@ project.slidesByDevice.iphone=[
     transforms:{caption:rect(0,0,1,1),device:rect(110,900,780,1696,-5,6)},
     imageElements:[image('arc','mint-arc.svg',0,0,1320,2868,0,1),panel('keep-awake',275,1890,1010,605,5)],
   }),
+  hero,
   page('journey','no-device',paper,{
     headlineSize:153,bodyRect:rect(100,700,1120,190),
     imageElements:[image('window','journey-window.svg',60,920,1200,1500),panel('activity',85,2240,1150,535,-2)],
@@ -63,6 +62,7 @@ project.slidesByDevice.iphone=[
     imageElements:[image('mascot','mascot-wave.png',620,1120,740,970,0,8)],
   }),
 ];
+project.slidesByDevice.iphone[0].textElements.push(text('requirement',copy.pocket.note,100,890,1120,100,38,ink,400,1.15,0));
 const last=project.slidesByDevice.iphone.at(-1);
 last.textElements.push(text('account-note',copy.connection.note,100,2590,1120,180,37,'#BED4C9',400,1.24,0));
 await writeFile(file,JSON.stringify(project,null,2)+'\n');

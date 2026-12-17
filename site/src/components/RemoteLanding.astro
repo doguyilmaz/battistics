@@ -2,7 +2,7 @@
 import { Image } from "astro:assets";
 import Page from "../layouts/Page.astro";
 import PhoneScreen from "./PhoneScreen.astro";
-import { appStoreURL } from "../lib/links";
+import { appStoreID, appStoreURL } from "../lib/links";
 import bat from "../../../marketing/public/artwork/companion/nightwatch-cutout.png";
 import pocket from "../../../marketing/public/artwork/companion/pocket.png";
 import journey from "../../../marketing/public/artwork/companion/journey.png";
@@ -15,33 +15,39 @@ interface Props { locale?: "en" | "tr"; }
 const {locale="en"}=Astro.props;
 const tr=locale==="tr";
 const copy=tr?{
-  title:"Battistics Remote — Mac’in elinin altında",headline:["Mac’in","elinin altında."],
-  intro:"Mac’inin pilini gör. Uyanık Tut’u iPhone’undan yönet. Masandan uzaklaşınca kontrol de seninle gelsin.",
-  requirement:"Battistics’in çalıştığı bir Mac ve iki cihazda aynı Apple Hesabı gerekir.",download:"App Store’dan indir",mac:"Mac için Battistics",language:"English",languageURL:"/remote/",
-  pocket:["Masan cebinde.","Şarj, kalan süre, pil sağlığı, sıcaklık ve Uyanık Tut. Mac’inin durumu tek ekranda; bağlı aksesuarlarının pilini ve enerji kullanan uygulamaları da görebilirsin."],
+  title:"Battistics Remote | iPhone’dan Mac pil takibi ve Uyanık Tut",headline:["Mac’in","elinin altında."],
+  intro:"Mac’inin şarjını ve kalan pil süresini iPhone’undan gör. Uyanık Tut’u başlat, Kilit Ekranı’ndan süre ekle veya oturumu durdur.",
+  requirement:"iOS 17 veya üzeri, Mac’inde Battistics ve iki cihazda aynı Apple Hesabı gerekir.",download:"App Store’dan indir",mac:"Mac için Battistics",language:"English",languageURL:"/remote/",
+  pocket:["Masan cebinde.","Şarj, kalan süre, pil sağlığı, sıcaklık ve Uyanık Tut. Mac’inin durumu tek ekranda. Bağlı aksesuarlarının pilini ve enerji kullanan uygulamaları da görebilirsin."],
   journey:["Kapak kapalı. Kontrol sende.","Süreyi Kilit Ekranından uzat ya da oturumu durdur. Ana Ekran widget’ları, Denetim Merkezi ve Kestirmeler ile sık kullandığın işlemlere ulaş."],
   modes:["Süresini seç. Uyanık kalsın.","Ekran açık, ekran kapalı veya kapak kapalı. Kapak kapalı oturumları önce Mac’indeki iPhone ayarlarından etkinleştir."],
-  routes:["Yan yana da. Uzaktayken de.","Özel iCloud cihazlarını bir araya getirir. Yakındaki bağlantılar, Remote 1.1.0 ve Mac için Battistics 1.6.0 ile geliyor: yerel ağ veya Bluetooth, bağlantı koptuğunda otomatik geçiş."],
+  routes:["Yan yana da. Uzaktayken de.","Yakındayken yerel ağ veya Bluetooth üzerinden, uzaktayken iCloud ile bağlan. Bir komut iletilemezse Remote diğer bağlantıları otomatik olarak dener."],
   privacy:["Cihazların arasında kalır.","Ek hesap, eşleştirme kodu veya geliştirici sunucusu yok. Mac’inin verileri özel iCloud hesabın ve kimliği doğrulanmış, şifreli yakındaki bağlantılar üzerinden taşınır."],
   limits:"Arka plan güncellemeleri iOS’a ve bağlantıya bağlıdır. Canlı Etkinlik’in süresinin dolması Mac’teki Uyanık Tut’u sonlandırmaz.",
-  sample:"Mac’in henüz hazır değil mi? İlk ekranda Örnek Bir Mac ile Dene’ye dokun. Örnek verilerle kontrolleri deneyebilirsin; hiçbir yere komut gönderilmez.",
-  preview:"Görseller Remote 1.1.0 önizlemesidir. Mevcut App Store sürümü iCloud üzerinden bağlanır.",help:"Kurulum ve yardım",policy:"Gizlilik politikası",contact:"İletişim",
+  sample:"Mac’in henüz hazır değil mi? İlk ekranda Örnek Bir Mac ile Dene’ye dokun. Örnek verilerle kontrolleri deneyebilirsin. Hiçbir yere komut gönderilmez.",
+  help:"Kurulum ve yardım",policy:"Gizlilik politikası",contact:"İletişim",
 }: {
-  title:"Battistics Remote — Your Mac. Within reach.",headline:["Your Mac.","Within reach."],
-  intro:"Check your Mac’s battery. Control Keep Awake from your iPhone. Take the controls with you when you leave the desk.",
-  requirement:"Requires a Mac running Battistics and the same Apple Account on both devices.",download:"Download on the App Store",mac:"Battistics for Mac",language:"Türkçe",languageURL:"/tr/remote/",
+  title:"Battistics Remote | Mac battery and Keep Awake for iPhone",headline:["Your Mac.","Within reach."],
+  intro:"Check your Mac’s battery and time left from your iPhone. Start Keep Awake, then add time or stop the session from your Lock Screen.",
+  requirement:"Requires iOS 17 or later, Battistics on your Mac and the same Apple Account on both devices.",download:"Download on the App Store",mac:"Battistics for Mac",language:"Türkçe",languageURL:"/tr/remote/",
   pocket:["Your desk. In your pocket.","Charge, time left, battery health, temperature and Keep Awake. Your Mac at a glance, with connected accessory batteries and the apps using the most energy."],
   journey:["Lid closed. Still in control.","Add time or stop your session from the Lock Screen. Home Screen widgets, Control Center and Shortcuts put everyday actions within reach."],
   modes:["Pick a time. Keep it awake.","Screen on, screen off or lid closed. Enable closed-lid sessions in the Mac app’s iPhone settings first."],
-  routes:["Close by. Or far away.","Private iCloud brings your devices together. Nearby connections arrive with Remote 1.1.0 and Battistics 1.6.0 for Mac: local network or Bluetooth, with automatic handoff when a connection drops."],
+  routes:["Close by. Or far away.","Connect over your local network or Bluetooth nearby and private iCloud when you’re away. If a command can’t get through, Remote automatically tries another connection."],
   privacy:["Between your devices.","No extra account, pairing code or developer server. Your Mac’s data travels through your private iCloud account and authenticated, encrypted nearby connections."],
   limits:"Background updates depend on iOS and the connection. An expired Live Activity does not end Keep Awake on your Mac.",
-  sample:"No Mac set up yet? Choose Try a Sample Mac on the first screen. Explore the controls with sample readings; no commands are sent anywhere.",
-  preview:"Images preview Remote 1.1.0. The current App Store version connects through iCloud.",help:"Setup and help",policy:"Privacy policy",contact:"Contact",
+  sample:"No Mac set up yet? Choose Try a Sample Mac on the first screen. Explore the controls with sample readings. No commands are sent anywhere.",
+  help:"Setup and help",policy:"Privacy policy",contact:"Contact",
 };
 ---
 
 <Page title={copy.title} description={copy.intro} lang={locale} ogImage={tr?"/remote-og-tr.png":"/remote-og.png"}>
+  <Fragment slot="head">
+    <link rel="alternate" hreflang="en" href={new URL("/remote/", Astro.site)} />
+    <link rel="alternate" hreflang="tr" href={new URL("/tr/remote/", Astro.site)} />
+    <link rel="alternate" hreflang="x-default" href={new URL("/remote/", Astro.site)} />
+    <meta name="apple-itunes-app" content={`app-id=${appStoreID}`} />
+  </Fragment>
   <div class="remote-page">
     <nav class="nav" aria-label={tr?"Gezinme":"Navigation"}>
       <a href="/">Battistics</a><a href={copy.languageURL} lang={tr?"en":"tr"}>{copy.language}</a>
@@ -62,7 +68,7 @@ const copy=tr?{
           <Image src={pocket} alt="" widths={[500,800,1100]} sizes="(max-width: 760px) 100vw, 50vw" class="pocket-photo" />
           <div class="phone"><PhoneScreen id={"remote-"+locale} src={tr?trPhone:enPhone} alt={tr?"MacBook Air’in pil durumu ve Uyanık Tut kontrolleri":"MacBook Air battery status and Keep Awake controls"} captureIncludesStatusBar={true} /></div>
         </div>
-        <div class="feature-copy"><h2>{copy.pocket[0]}</h2><p>{copy.pocket[1]}</p><h3>{copy.modes[0]}</h3><p>{copy.modes[1]}</p><p class="preview">{copy.preview}</p></div>
+        <div class="feature-copy"><h2>{copy.pocket[0]}</h2><p>{copy.pocket[1]}</p><h3>{copy.modes[0]}</h3><p>{copy.modes[1]}</p></div>
       </section>
       <section class="journey feature">
         <div class="feature-copy"><h2>{copy.journey[0]}</h2><p>{copy.journey[1]}</p><p class="limits">{copy.limits}</p></div>
@@ -71,7 +77,7 @@ const copy=tr?{
       <section class="connection"><div><h2>{copy.routes[0]}</h2><p>{copy.routes[1]}</p></div><div><h2>{copy.privacy[0]}</h2><p>{copy.privacy[1]}</p></div></section>
       <section class="try"><p>{copy.sample}</p><a class="download" href={appStoreURL}>{copy.download}<span aria-hidden="true"> ↗</span></a></section>
     </main>
-    <footer><a href="/docs/iphone/">{copy.help}</a><a href="/docs/privacy/">{copy.policy}</a><a href="mailto:battistics@doguyilmaz.com">{copy.contact}</a><span>© 2026 Battistics</span></footer>
+    <footer><a href="/docs/iphone/">{copy.help}</a><a href="/docs/privacy/">{copy.policy}</a><a href="mailto:battistics@doguyilmaz.com">{copy.contact}</a><a href="https://github.com/doguyilmaz/battistics">GitHub</a><span>© 2026 Battistics</span></footer>
   </div>
 </Page>
 
@@ -96,7 +102,6 @@ const copy=tr?{
   .pocket-art { position:relative; min-width:0; padding:30px 0; } .pocket-photo { display:block; width:100%; border-radius:28px; }
   .phone { position:absolute; width:56%; right:0; top:6%; padding:6px; border-radius:34px; background:#101313; border:1px solid #62696a; box-shadow:0 18px 35px #082f3240; transform:rotate(4deg); }
   .phone :global(.screen) { border-radius:28px; }
-  .feature .preview { font-size:12px; line-height:1.5; margin-top:28px; color:#507071; }
   .journey { background:var(--mint); color:#163e42; padding-bottom:110px; } .journey-art { position:relative; padding:0 0 45px; } .journey-photo { display:block; width:100%; border-radius:48% 48% 16px 16px; }
   .activity { position:absolute; bottom:0; left:-4%; width:108%; height:auto; transform:rotate(-2deg); } .feature .limits { color:#527375; font-size:14px; margin-top:26px; }
   .connection { display:grid; grid-template-columns:1fr 1fr; gap:70px; padding-top:100px; padding-bottom:80px; } .connection h2 { font-size:38px; max-width:17ch; } .connection p { color:#bed4c9; }

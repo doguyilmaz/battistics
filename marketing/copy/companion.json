@@ -1,16 +1,16 @@
 {
   "hero": {
-    "headline": { "tr": "Mac’in\nelinin altında.", "en": "Your Mac.\nWithin reach." },
-    "body": { "tr": "Mac’inin pilini gör, Uyanık Tut’u\niPhone’undan yönet.", "en": "Check your Mac’s battery and control\nKeep Awake from your iPhone." },
-    "note": { "tr": "Mac’inde Battistics gerekir.", "en": "Requires Battistics on your Mac." }
+    "headline": { "tr": "Geri sayımı\nizle.", "en": "Watch the\ncountdown." },
+    "body": { "tr": "Mac’inin ne kadar daha uyanık kalacağını\nKilit Ekranı’nda gör.", "en": "See how long your Mac will stay awake\nwithout unlocking your iPhone." }
   },
   "pocket": {
-    "headline": { "tr": "Masan\ncebinde.", "en": "Your desk.\nIn your pocket." },
-    "body": { "tr": "Pil, bağlantı ve Uyanık Tut.\nMac’inin durumu tek ekranda.", "en": "Battery, connection and Keep Awake.\nYour Mac at a glance." }
+    "headline": { "tr": "Mac’inde kaç\nsaat kaldı?", "en": "Mac battery\nat a glance." },
+    "body": { "tr": "Mac’inin şarjını ve kalan süreyi\niPhone’undan gör.", "en": "Check your Mac’s battery and time left\nfrom your iPhone." },
+    "note": { "tr": "Mac’inde Battistics gerekir.", "en": "Requires Battistics on your Mac." }
   },
   "keepAwake": {
-    "headline": { "tr": "Süresini seç.\nUyanık kalsın.", "en": "Pick a time.\nKeep it awake." },
-    "body": { "tr": "Ekran açık, ekran kapalı\nveya kapak kapalı.", "en": "Screen on, screen off,\nor lid closed." }
+    "headline": { "tr": "Mac’in uyanık\nkalsın.", "en": "Keep your\nMac awake." },
+    "body": { "tr": "İndirme sürerken kapağı kapat.\nSüreyi iPhone’undan seç.", "en": "Let a download finish with the lid closed.\nSet the timer from your iPhone." }
   },
   "journey": {
     "headline": { "tr": "Kapak kapalı.\nKontrol sende.", "en": "Lid closed.\nStill in control." },
