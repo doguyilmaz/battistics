@@ -15,149 +15,6 @@
   "slidesByDevice": {
     "iphone": [
       {
-        "id": "companion-hero",
-        "layout": "no-device",
-        "label": {
-          "en": "",
-          "tr": ""
-        },
-        "headline": {
-          "en": "",
-          "tr": ""
-        },
-        "screenshot": "",
-        "backgroundColor": "#002D30",
-        "inverted": false,
-        "transforms": {
-          "caption": {
-            "x": 0,
-            "y": 0,
-            "width": 1,
-            "height": 1,
-            "rotation": 0,
-            "zIndex": 5
-          }
-        },
-        "textElements": [
-          {
-            "id": "brand",
-            "text": {
-              "en": "Battistics Remote",
-              "tr": "Battistics Remote"
-            },
-            "transform": {
-              "x": 100,
-              "y": 65,
-              "width": 1100,
-              "height": 115,
-              "rotation": 0,
-              "zIndex": 5
-            },
-            "fontSize": 39,
-            "fontWeight": 600,
-            "lineHeight": 1.1,
-            "letterSpacing": 0,
-            "color": "#D5EF80",
-            "align": "left"
-          },
-          {
-            "id": "headline",
-            "text": {
-              "tr": "Mac’in\nelinin altında.",
-              "en": "Your Mac.\nWithin reach."
-            },
-            "transform": {
-              "x": 90,
-              "y": 180,
-              "width": 1140,
-              "height": 560,
-              "rotation": 0,
-              "zIndex": 5
-            },
-            "fontSize": 160,
-            "fontWeight": 620,
-            "lineHeight": 1.04,
-            "letterSpacing": -5,
-            "color": "#F3F0E7",
-            "align": "left"
-          },
-          {
-            "id": "body",
-            "text": {
-              "tr": "Mac’inin pilini gör, Uyanık Tut’u\niPhone’undan yönet.",
-              "en": "Check your Mac’s battery and control\nKeep Awake from your iPhone."
-            },
-            "transform": {
-              "x": 100,
-              "y": 720,
-              "width": 1120,
-              "height": 190,
-              "rotation": 0,
-              "zIndex": 5
-            },
-            "fontSize": 52,
-            "fontWeight": 420,
-            "lineHeight": 1.24,
-            "letterSpacing": -0.3,
-            "color": "#BED4C9",
-            "align": "left"
-          },
-          {
-            "id": "requirement",
-            "text": {
-              "tr": "Mac’inde Battistics gerekir.",
-              "en": "Requires Battistics on your Mac."
-            },
-            "transform": {
-              "x": 100,
-              "y": 915,
-              "width": 1120,
-              "height": 100,
-              "rotation": 0,
-              "zIndex": 5
-            },
-            "fontSize": 38,
-            "fontWeight": 400,
-            "lineHeight": 1.15,
-            "letterSpacing": 0,
-            "color": "#BED4C9",
-            "align": "left"
-          }
-        ],
-        "imageElements": [
-          {
-            "id": "night-scene",
-            "src": "/artwork/companion/night-scene.svg",
-            "transform": {
-              "x": -20,
-              "y": 990,
-              "width": 1360,
-              "height": 1255,
-              "rotation": 0,
-              "zIndex": 2
-            },
-            "fit": "contain",
-            "fade": {
-              "edge": "top",
-              "amount": 15
-            }
-          },
-          {
-            "id": "activity",
-            "src": "/artwork/companion/{locale}/activity.svg",
-            "transform": {
-              "x": 65,
-              "y": 2225,
-              "width": 1190,
-              "height": 545,
-              "rotation": 0,
-              "zIndex": 9
-            },
-            "fit": "contain"
-          }
-        ]
-      },
-      {
         "id": "companion-pocket",
         "layout": "hero",
         "label": {
@@ -214,8 +71,8 @@
           {
             "id": "headline",
             "text": {
-              "tr": "Masan\ncebinde.",
-              "en": "Your desk.\nIn your pocket."
+              "tr": "Mac’inde kaç\nsaat kaldı?",
+              "en": "Mac battery\nat a glance."
             },
             "transform": {
               "x": 90,
@@ -225,7 +82,7 @@
               "rotation": 0,
               "zIndex": 5
             },
-            "fontSize": 156,
+            "fontSize": 150,
             "fontWeight": 620,
             "lineHeight": 1.04,
             "letterSpacing": -5,
@@ -235,12 +92,12 @@
           {
             "id": "body",
             "text": {
-              "tr": "Pil, bağlantı ve Uyanık Tut.\nMac’inin durumu tek ekranda.",
-              "en": "Battery, connection and Keep Awake.\nYour Mac at a glance."
+              "tr": "Mac’inin şarjını ve kalan süreyi\niPhone’undan gör.",
+              "en": "Check your Mac’s battery and time left\nfrom your iPhone."
             },
             "transform": {
               "x": 100,
-              "y": 765,
+              "y": 700,
               "width": 1120,
               "height": 180,
               "rotation": 0,
@@ -251,6 +108,27 @@
             "lineHeight": 1.24,
             "letterSpacing": -0.3,
             "color": "#426568",
+            "align": "left"
+          },
+          {
+            "id": "requirement",
+            "text": {
+              "tr": "Mac’inde Battistics gerekir.",
+              "en": "Requires Battistics on your Mac."
+            },
+            "transform": {
+              "x": 100,
+              "y": 890,
+              "width": 1120,
+              "height": 100,
+              "rotation": 0,
+              "zIndex": 5
+            },
+            "fontSize": 38,
+            "fontWeight": 400,
+            "lineHeight": 1.15,
+            "letterSpacing": 0,
+            "color": "#163E42",
             "align": "left"
           }
         ],
@@ -331,8 +209,8 @@
           {
             "id": "headline",
             "text": {
-              "tr": "Süresini seç.\nUyanık kalsın.",
-              "en": "Pick a time.\nKeep it awake."
+              "tr": "Mac’in uyanık\nkalsın.",
+              "en": "Keep your\nMac awake."
             },
             "transform": {
               "x": 90,
@@ -352,8 +230,8 @@
           {
             "id": "body",
             "text": {
-              "tr": "Ekran açık, ekran kapalı\nveya kapak kapalı.",
-              "en": "Screen on, screen off,\nor lid closed."
+              "tr": "İndirme sürerken kapağı kapat.\nSüreyi iPhone’undan seç.",
+              "en": "Let a download finish with the lid closed.\nSet the timer from your iPhone."
             },
             "transform": {
               "x": 100,
@@ -394,6 +272,128 @@
               "width": 1010,
               "height": 605,
               "rotation": 5,
+              "zIndex": 9
+            },
+            "fit": "contain"
+          }
+        ]
+      },
+      {
+        "id": "companion-hero",
+        "layout": "no-device",
+        "label": {
+          "en": "",
+          "tr": ""
+        },
+        "headline": {
+          "en": "",
+          "tr": ""
+        },
+        "screenshot": "",
+        "backgroundColor": "#002D30",
+        "inverted": false,
+        "transforms": {
+          "caption": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "rotation": 0,
+            "zIndex": 5
+          }
+        },
+        "textElements": [
+          {
+            "id": "brand",
+            "text": {
+              "en": "Battistics Remote",
+              "tr": "Battistics Remote"
+            },
+            "transform": {
+              "x": 100,
+              "y": 65,
+              "width": 1100,
+              "height": 115,
+              "rotation": 0,
+              "zIndex": 5
+            },
+            "fontSize": 39,
+            "fontWeight": 600,
+            "lineHeight": 1.1,
+            "letterSpacing": 0,
+            "color": "#D5EF80",
+            "align": "left"
+          },
+          {
+            "id": "headline",
+            "text": {
+              "tr": "Geri sayımı\nizle.",
+              "en": "Watch the\ncountdown."
+            },
+            "transform": {
+              "x": 90,
+              "y": 180,
+              "width": 1140,
+              "height": 560,
+              "rotation": 0,
+              "zIndex": 5
+            },
+            "fontSize": 160,
+            "fontWeight": 620,
+            "lineHeight": 1.04,
+            "letterSpacing": -5,
+            "color": "#F3F0E7",
+            "align": "left"
+          },
+          {
+            "id": "body",
+            "text": {
+              "tr": "Mac’inin ne kadar daha uyanık kalacağını\nKilit Ekranı’nda gör.",
+              "en": "See how long your Mac will stay awake\nwithout unlocking your iPhone."
+            },
+            "transform": {
+              "x": 100,
+              "y": 720,
+              "width": 1120,
+              "height": 190,
+              "rotation": 0,
+              "zIndex": 5
+            },
+            "fontSize": 52,
+            "fontWeight": 420,
+            "lineHeight": 1.24,
+            "letterSpacing": -0.3,
+            "color": "#BED4C9",
+            "align": "left"
+          }
+        ],
+        "imageElements": [
+          {
+            "id": "night-scene",
+            "src": "/artwork/companion/night-scene.svg",
+            "transform": {
+              "x": -20,
+              "y": 990,
+              "width": 1360,
+              "height": 1255,
+              "rotation": 0,
+              "zIndex": 2
+            },
+            "fit": "contain",
+            "fade": {
+              "edge": "top",
+              "amount": 15
+            }
+          },
+          {
+            "id": "activity",
+            "src": "/artwork/companion/{locale}/activity.svg",
+            "transform": {
+              "x": 65,
+              "y": 2225,
+              "width": 1190,
+              "height": 545,
+              "rotation": 0,
               "zIndex": 9
             },
             "fit": "contain"
