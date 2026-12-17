@@ -77,16 +77,9 @@ The website, privacy policy and macOS problem reporter use this support alias.
 ## App and store links
 
 README links, macOS Website/Help/automation guides, and iOS Website/Help,
-privacy and Mac setup links use the new host. Those source changes ship with
-the next binaries; the redirects also support versions already installed.
+privacy and Mac setup links use the new host. Keep the redirects for older installations.
 
-App Store Connect's English and Turkish marketing, support and privacy URLs
-are synced from `metadata` for iOS `1.0.1`. App Review notes use the new website
-and the review contact uses the support alias. GitHub's repository homepage and
-the Homebrew cask homepage also use the new host. The cask generator lives in
-`scripts/update-tap.sh`.
-
-The Companion release adds dedicated English `/remote/` and Turkish `/tr/remote/` pages, with the accepted bat, pocket and journey artwork, real localized app captures, Instrument Sans and localized social images. Metadata for iOS `1.1.0` points to these pages and to `/docs/iphone/` for support. The website labels the new nearby feature as upcoming until the coordinated release is live. Cloudflare deployment `30739a4c-e8da-4879-a5bb-c56a254afcd4` restored these pages after the transport merge's main-branch build briefly deployed older routes. After the Companion PR merged, the main-branch build published version `e646bf07-793b-4a8c-b484-7881ed28eec2`, and both localized pages remained available. Both pages passed image decoding, language, canonical and overflow checks at 390px and 1440px. Their slashless routes redirect with 307 to the canonical trailing-slash form. Future main-branch builds must retain the Companion page sources.
+The App Store marketing URLs point to `/remote/` and `/tr/remote/`. Both locales use `/docs/iphone/` for support and `/docs/privacy/` for privacy. GitHub and the Homebrew cask use the site root. The cask generator lives in `scripts/update-tap.sh`.
 
 After a deployment, verify HTTPS, the sitemap/canonical URLs, documentation,
 download and contact links, plus redirects with a nested path and query string.

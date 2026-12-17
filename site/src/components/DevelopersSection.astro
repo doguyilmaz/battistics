@@ -14,8 +14,8 @@ const mcp = `{
 <section class="dev" id="developers" aria-labelledby="dev-title">
   <h2 id="dev-title">Long builds and AI tasks keep the Mac up by themselves</h2>
   <p class="lede">
-    Turn on Local automation in Power. Keep Awake then lasts exactly as long as a command, or from the start to the end
-    of an AI task. It never kills your command, and nothing leaves the Mac: no port, no API key.
+    Turn on Local automation in the Automation pane. A command or an AI client can then keep your Mac awake for up to 12 hours.
+    The CLI and MCP server use a local connection and never terminate your command.
   </p>
   <div class="pair">
     <article class="card">
@@ -26,7 +26,7 @@ const mcp = `{
       <pre><code><span class="comment"># Awake for as long as the build runs</span>
 <span class="prompt">$</span> {run}
 
-<span class="comment"># Two hours at most, lid closed in a bag</span>
+<span class="comment"># Two hours at most with the lid closed</span>
 <span class="prompt">$</span> {runLid}</code></pre>
       <ul>
         <li>Runs in your shell, with your directory, environment and output.</li>

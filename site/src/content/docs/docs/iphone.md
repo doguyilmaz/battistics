@@ -11,7 +11,7 @@ Battistics Remote is [free on the App Store](https://apps.apple.com/app/id682706
 
 ## Setting up
 
-1. Install Battistics on the Mac.
+1. [Install Battistics](/docs/install/) on the Mac and Battistics Remote on an iPhone running iOS 17 or later.
 2. In Battistics, open **iPhone** and turn on **Show this Mac in Battistics Remote**.
 3. Sign in to iCloud on the iPhone and the Mac with the same Apple Account.
 4. When asked, allow **Bluetooth** and **Local Network** on both devices for nearby connections.
@@ -20,7 +20,7 @@ There is no pairing code or additional account. Private iCloud establishes trust
 
 ## Nearby connections in Remote 1.1.0 and Battistics 1.6.0
 
-This upcoming release of **both** apps adds authenticated local-network and Bluetooth connections alongside iCloud. Earlier releases continue through iCloud. See the [Battistics Remote overview](/remote/) for the new visual guide.
+From these versions onward, your devices can connect over the local network or Bluetooth as well as iCloud. Earlier versions use iCloud. See [Battistics Remote](/remote/) for a walkthrough.
 
 - **Local Network:** reachable Wi-Fi or Ethernet, including a wired Mac and an iPhone on Wi-Fi. This path is used while Remote is foregrounded. Guest-network isolation or a firewall can prevent discovery.
 - **Bluetooth:** nearby devices can connect even on different networks, such as a Mac on office Wi-Fi and an iPhone on cellular. Background delivery depends on iOS and the radio connection.
@@ -61,7 +61,7 @@ On the first screen, **Try a Sample Mac** opens the app with made-up readings so
 
 ## Without Wi‑Fi
 
-A Mac set to join your iPhone's Personal Hotspot automatically can stay online while kept awake. Bluetooth adds a nearby path in the next update, but does not provide internet to the Mac. Check ventilation and Session Protection before putting an awake Mac in a bag.
+A Mac set to join your iPhone's Personal Hotspot automatically can stay online while kept awake. Remote can connect over Bluetooth even when your Mac has no internet access. Check ventilation and Session Protection before putting an awake Mac in a bag.
 
 ## Removing a Mac
 

@@ -5,7 +5,7 @@
 - Name: Battistics Remote. Bundle ID: `com.doguyilmaz.Battistics.Remote`.
 - Category: Utilities. Age rating: 4+.
 - Privacy Policy URL: https://battistics.doguyilmaz.com/docs/privacy/
-- Support URL: https://battistics.doguyilmaz.com
+- Support URL: https://battistics.doguyilmaz.com/docs/iphone/
 - Contact email: battistics@doguyilmaz.com
 - Listing: https://apps.apple.com/app/id6827062128
 - App Privacy: Data Not Collected. The app reads its Mac through the user's
@@ -32,10 +32,9 @@ countdown, the Control Center control and the Shortcuts actions.
 
 ## Screenshots
 
-`marketing/` holds the screenshot editor (`bun install`, `bun dev`). The
-curated sample-mode iPhone captures referenced by the Companion deck are tracked; other captures/uploads and Apple bezels remain local. Capture fresh app states with `-demo`. The editor exports the seven-slide EN/TR series at all four configured iPhone sizes, combining actual UI with the bat, pocket and journey campaign scenes. Copy, typography, character references and artwork prompts are recorded in [the creative brief](../marketing/docs/creative-direction.md). Do not present this upcoming nearby release's screenshots as the older App Store binary.
+`marketing/` holds the screenshot editor (`bun install`, `bun dev`). Use `-demo` for sample data. The editor exports seven screenshots in English and Turkish at four iPhone sizes. Run `bun scripts/seed-companion.mjs` from `marketing/` after changing `copy/companion.json` to regenerate the iPhone deck.
 
-Released metadata in `metadata/version/1.0.1/` records the current public iOS version. The coordinated nearby release is iOS `1.1.0` (build `18`) with Mac `1.6.0`; its canonical copy is `metadata/version/1.1.0/`, with reviewer instructions in `metadata/review-information.json`. The accepted Companion screenshots and localized header/search creatives are uploaded. iOS `1.1.0` and its assigned creative assets are waiting for review, submitted on 2026-11-16; Mac `1.6.0` is live. See [the release audit](releases/1.1.0-review.md) for the submission receipt and owner-deferred long device trial. The iOS version uses manual release; do not describe it as publicly available before it is released.
+The localizations in `metadata/app-info/` and `metadata/version/1.1.0/` match the November 17, 2026 release. Nearby connections require Remote 1.1.0 and Battistics 1.6.0 for Mac or later. Earlier versions continue to use iCloud.
 
 ## Before submitting
 

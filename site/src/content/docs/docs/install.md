@@ -25,7 +25,7 @@ Battistics updates itself. When an update is found in the background it shows in
 
 ## Optional permissions
 
-The app requests permissions when the related feature is used, rather than asking for everything during installation. Bluetooth supports accessory readings and nearby iPhone sharing. The next update also uses Local Network for nearby sharing. Location on the Mac is optional for the Wi-Fi/Hotspot name; notifications are optional for alerts. Closed-lid sessions require the separately approved power helper.
+The app requests permissions when the related feature is used, rather than asking for everything during installation. Bluetooth supports accessory readings and nearby iPhone sharing. Local Network lets your iPhone connect over Wi-Fi or Ethernet. Location on the Mac is optional for the Wi-Fi/Hotspot name. Notifications are optional for alerts. Closed-lid sessions require the separately approved power helper.
 
 If a request was denied, change it later in **System Settings › Privacy & Security**. The Mac's **iPhone** pane and Remote's **Settings › Nearby Connections** explain the nearby permissions. iCloud sharing still requires the same Apple Account and internet for initial setup. See [the iPhone guide](/docs/iphone/).
 
