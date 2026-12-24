@@ -2408,6 +2408,23 @@
         }
       }
     },
+    "Delete failed: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete failed: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silme başarısız: %@"
+          }
+        }
+      }
+    },
     "Delete History…": {
       "localizations": {
         "tr": {

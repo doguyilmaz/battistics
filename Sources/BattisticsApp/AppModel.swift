@@ -211,12 +211,12 @@ final class AppModel {
         sparkline = points
     }
 
-    func deleteHistory() async {
+    func deleteHistory() async throws {
         guard !isDeletingHistory else { return }
         isDeletingHistory = true
         defer { isDeletingHistory = false }
         await dailyHealthTask?.value
-        await history.deleteAllHistory()
+        try await history.deleteAllHistory()
         recordedHealthDay = nil
         sparklineGeneration &+= 1
         sparkline = []
