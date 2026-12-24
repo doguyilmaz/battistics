@@ -57,6 +57,7 @@ final class PowerSettingsModel {
     ) async -> Outcome {
         var outcome = Outcome.applied
         var helperHandledIt = false
+        await helper.settle()
         if helper.canApply {
             // The daemon is already root, so this needs no authorization and
             // shows no prompt.

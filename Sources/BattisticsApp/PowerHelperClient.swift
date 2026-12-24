@@ -1,5 +1,6 @@
 import AppKit
 import BattisticsCore
+import BattisticsRemote
 import Foundation
 import Observation
 import Security
@@ -14,7 +15,7 @@ import ServiceManagement
 @MainActor
 @Observable
 final class PowerHelperClient {
-    private static let plistName = "com.doguyilmaz.Battistics.PowerHelper.plist"
+    nonisolated private static let plistName = "com.doguyilmaz.Battistics.PowerHelper.plist"
 
     enum Failure: Error {
         case notConnected, unreachable, rejected(Int32), unknownLeaseStatus(Int32)
@@ -96,6 +97,8 @@ final class PowerHelperClient {
     private static let replyTimeout: Duration = .seconds(2)
     private static let probeTimeout: Duration = .seconds(1)
     private static let leaseTimeout: Duration = .seconds(8)
+    /// launchd kills a helper that ignores its request to stop after 20 seconds.
+    private static let unregisterWindow: Duration = .seconds(25)
     /// How long a re-registered helper gets to come up before giving up.
     private static let relaunchWindow: Duration = .seconds(8)
     private static let relaunchInterval: Duration = .milliseconds(500)
@@ -119,6 +122,7 @@ final class PowerHelperClient {
     @ObservationIgnored private var leaseConnection: NSXPCConnection?
     @ObservationIgnored private var leaseSessionID: String?
     @ObservationIgnored private var activationObserver: NSObjectProtocol?
+    @ObservationIgnored private var replacement: Task<Void, Error>?
 
     init() {
         // Also starts the reachability probe, which reading status alone would not.
@@ -150,11 +154,11 @@ final class PowerHelperClient {
     private func reregisterAfterUpdateIfNeeded() {
         let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
         let defaults = UserDefaults.standard
-        guard status == .enabled,
+        guard Self.isTeamSigned, status == .enabled,
             defaults.string(forKey: Prefs.helperRegisteredVersion) != current
         else { return }
         defaults.set(current, forKey: Prefs.helperRegisteredVersion)
-        try? reinstall()
+        startReplacement()
     }
 
     private func recordRegisteredVersion() {
@@ -171,25 +175,42 @@ final class PowerHelperClient {
     /// Installed *and* answering, which is what callers actually need.
     var canApply: Bool { isInstalled && isReachable }
     var isInstalledButSilent: Bool { isInstalled && hasProbed && !isReachable }
-    /// Silent or outdated: both are fixed by re-registering.
-    var needsRepair: Bool { isInstalledButSilent || (isInstalled && isOutdated) }
+    /// Set up here before, yet macOS has no registration now: a failed
+    /// replacement, or a Mac set up from another one's backup.
+    var isRegistrationLost: Bool {
+        (status == .notRegistered || status == .notFound)
+            && UserDefaults.standard.string(forKey: Prefs.helperRegisteredVersion) != nil
+    }
+    /// Silent, outdated or lost: all are fixed by registering again.
+    var needsRepair: Bool { isInstalledButSilent || (isInstalled && isOutdated) || isRegistrationLost }
     /// macOS wants the user to approve the daemon in Login Items first.
     var needsApproval: Bool { status == .requiresApproval }
 
     func refreshStatus() {
-        status = service.status
-        guard status == .enabled else {
-            probeID = nil
-            isReachable = false
-            isOutdated = false
-            hasProbed = false
-            return
-        }
+        // A replacement passes through "not registered" and reports its own result.
+        guard replacement == nil else { return }
+        readStatus()
+        guard status == .enabled else { return }
         // Probed here, off the critical path, so a change never waits on a
         // timeout to discover the helper is dead.
         let id = UUID()
         probeID = id
         Task { await probeReachability(id: id) }
+    }
+
+    private func readStatus() {
+        status = service.status
+        guard status != .enabled else { return }
+        probeID = nil
+        isReachable = false
+        isOutdated = false
+        hasProbed = false
+    }
+
+    /// Waits out a replacement under way. Anything sent to the old helper,
+    /// a closed-lid lease above all, would end with its process.
+    func settle() async {
+        _ = await replacement?.result
     }
 
     /// Re-reads only the registration, probing just when it changed. Cheap
@@ -248,6 +269,7 @@ final class PowerHelperClient {
     /// as `needsApproval`.
     func prepareForLidSleep() async throws {
         try requireTeamSignature()
+        await settle()
         status = service.status
         if status == .requiresApproval { throw Failure.needsApproval }
         if status != .enabled {
@@ -270,6 +292,7 @@ final class PowerHelperClient {
     /// current, and never installs or re-registers one. Only someone at the
     /// Mac may do that.
     func requireCurrent() async throws {
+        await settle()
         status = service.status
         if status == .requiresApproval { throw Failure.needsApproval }
         guard status == .enabled else { throw Failure.unreachable }
@@ -287,8 +310,37 @@ final class PowerHelperClient {
     /// that a registration call returned.
     func repair() async throws {
         try requireTeamSignature()
+        try await startReplacement().value
+    }
+
+    @discardableResult
+    private func startReplacement() -> Task<Void, Error> {
+        if let replacement { return replacement }
+        let task = Task {
+            defer { replacement = nil }
+            try await replace()
+        }
+        replacement = task
+        return task
+    }
+
+    /// Apple: "If an app updates either the plist or the executable ... the
+    /// SMAppService must be re-registered or it may not launch. It is
+    /// recommended to also call unregister before re-registering." Every
+    /// Sparkle update replaces the helper, so a registration made before one
+    /// can end up pointing at a binary that no longer matches.
+    ///
+    /// Only the asynchronous `unregister` returns once the old process is
+    /// gone. Registering sooner can fail, which would leave no helper at all.
+    private func replace() async throws {
+        probeID = nil
+        connection?.invalidate()
+        connection = nil
+        try? await RemoteDeadline.perform(until: .now + Self.unregisterWindow) {
+            try await SMAppService.daemon(plistName: Self.plistName).unregister()
+        }
         do {
-            try reinstall()
+            try register()
         } catch {
             if needsApproval { throw Failure.needsApproval }
             let underlying = error as NSError
@@ -302,9 +354,6 @@ final class PowerHelperClient {
             if last == .current { break }
             try? await Task.sleep(for: Self.relaunchInterval)
         }
-        // Supersede the probe reinstall started, which may still be waiting
-        // on the process this loop just saw come up.
-        probeID = nil
         record(last)
         switch last {
         case .current: return
@@ -333,47 +382,34 @@ final class PowerHelperClient {
 
     func install() throws {
         try requireTeamSignature()
+        defer { refreshStatus() }
+        try register()
+    }
+
+    private func register() throws {
+        // The attempt itself can move the status — a denial recorded in
+        // Login Items shows up here — so re-read before reporting.
+        defer { readStatus() }
         do {
             try service.register()
-        } catch {
-            // Already registered is the state we wanted, not a failure.
-            if (error as NSError).code == RegistrationError.alreadyRegistered.rawValue {
-                refreshStatus()
-                return
-            }
-            // The attempt itself can move the status — a denial recorded in
-            // Login Items shows up here — so re-read before reporting.
-            refreshStatus()
-            throw error
+            recordRegisteredVersion()
+        } catch where (error as NSError).code == RegistrationError.alreadyRegistered.rawValue {
+            // The state we wanted, not a failure.
         }
-        recordRegisteredVersion()
-        refreshStatus()
     }
 
-    /// Apple: "If an app updates either the plist or the executable ... the
-    /// SMAppService must be re-registered or it may not launch. It is
-    /// recommended to also call unregister before re-registering." Every
-    /// Sparkle update replaces the helper, so a registration made before one
-    /// can end up pointing at a binary that no longer matches.
-    func reinstall() throws {
+    func remove() async throws {
         try requireTeamSignature()
+        await settle()
         probeID = nil
         connection?.invalidate()
         connection = nil
-        try? service.unregister()
-        try service.register()
-        recordRegisteredVersion()
-        refreshStatus()
-    }
-
-    func remove() throws {
-        try requireTeamSignature()
-        probeID = nil
-        connection?.invalidate()
-        connection = nil
-        try service.unregister()
+        defer { refreshStatus() }
+        // The asynchronous one, so setting the helper up again right after is safe.
+        try await RemoteDeadline.perform(until: .now + Self.unregisterWindow) {
+            try await SMAppService.daemon(plistName: Self.plistName).unregister()
+        }
         UserDefaults.standard.removeObject(forKey: Prefs.helperRegisteredVersion)
-        refreshStatus()
     }
 
     func openLoginItemsSettings() {
@@ -383,6 +419,7 @@ final class PowerHelperClient {
     func acquireLidSleepLease(
         _ sessionID: String, ifStillRequested: @escaping @MainActor () -> Bool
     ) async throws -> LidSleepLeaseResult {
+        await settle()
         guard isInstalled else { throw Failure.notConnected }
         // Pin every lease operation to the endpoint that acquired it. A new
         // connection has a different helper-side identity and cannot renew it.

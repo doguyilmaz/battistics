@@ -7,7 +7,7 @@ struct PowerPane: View {
     @Environment(AppModel.self) private var model
     @Environment(PowerSettingsModel.self) private var powerModel
     @State private var failure: PaneFailure?
-    @State private var isRepairing = false
+    @State private var isChangingHelper = false
 
     /// Carries its own title: one hardcoded alert title reused for every
     /// error produced "Could not change the setting / Could not install the
@@ -113,14 +113,14 @@ struct PowerPane: View {
             Button("Open Login Items…") { helper.openLoginItemsSettings() }
                 .controlSize(.small)
         } else if helper.needsRepair {
-            // Silent or outdated: re-registering fixes it, removing does not.
+            // Registering again fixes it, removing does not.
             Button("Repair") { repairHelper() }
                 .controlSize(.small)
-                .disabled(isRepairing || holdsLidSleep)
+                .disabled(isChangingHelper || holdsLidSleep)
         } else if helper.isInstalled {
             Button("Remove Helper") { removeHelper() }
                 .controlSize(.small)
-                .disabled(holdsLidSleep)
+                .disabled(isChangingHelper || holdsLidSleep)
         } else {
             Button("Never Ask Again…") { installHelper() }
                 .controlSize(.small)
@@ -148,6 +148,10 @@ struct PowerPane: View {
                 localized:
                     "The helper is installed but not running, so changes still ask for a password. Repair re-registers it."
             )
+        }
+        if helper.isRegistrationLost {
+            return String(
+                localized: "macOS no longer has the helper registered, so changes ask for a password. Repair registers it again.")
         }
         if helper.needsRepair {
             return String(
@@ -220,9 +224,9 @@ struct PowerPane: View {
     }
 
     private func repairHelper() {
-        isRepairing = true
+        isChangingHelper = true
         Task { @MainActor in
-            defer { isRepairing = false }
+            defer { isChangingHelper = false }
             do {
                 try await helper.repair()
             } catch PowerHelperClient.Failure.needsApproval {
@@ -248,17 +252,21 @@ struct PowerPane: View {
     }
 
     private func removeHelper() {
-        do {
-            try helper.remove()
-        } catch PowerHelperClient.Failure.unsignedBuild {
-            failure = PaneFailure(
-                title: String(localized: "Could not remove the helper"),
-                message: PowerHelperClient.unsignedBuildMessage)
-        } catch {
-            let underlying = error as NSError
-            failure = PaneFailure(
-                title: String(localized: "Could not remove the helper"),
-                message: "\(underlying.domain) \(underlying.code)")
+        isChangingHelper = true
+        Task { @MainActor in
+            defer { isChangingHelper = false }
+            do {
+                try await helper.remove()
+            } catch PowerHelperClient.Failure.unsignedBuild {
+                failure = PaneFailure(
+                    title: String(localized: "Could not remove the helper"),
+                    message: PowerHelperClient.unsignedBuildMessage)
+            } catch {
+                let underlying = error as NSError
+                failure = PaneFailure(
+                    title: String(localized: "Could not remove the helper"),
+                    message: "\(underlying.domain) \(underlying.code)")
+            }
         }
     }
 

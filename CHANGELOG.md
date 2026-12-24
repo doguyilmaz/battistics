@@ -15,6 +15,9 @@
   to sleep later.
 - Switching the Keep Awake mode no longer leaves a moment in which the Mac
   may go to sleep.
+- After an app update the power helper is registered again only once the
+  old one has stopped. If macOS loses its registration, Power says so and
+  offers Repair.
 
 ## 1.6.0
 

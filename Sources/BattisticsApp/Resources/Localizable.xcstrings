@@ -3685,6 +3685,23 @@
         }
       }
     },
+    "macOS no longer has the helper registered, so changes ask for a password. Repair registers it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS no longer has the helper registered, so changes ask for a password. Repair registers it again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS'te yardımcı bileşenin kaydı kalmamış, bu yüzden değişiklikler parola soruyor. Onar, yeniden kaydeder."
+          }
+        }
+      }
+    },
     "Type a question first.": {
       "extractionState": "manual",
       "localizations": {
