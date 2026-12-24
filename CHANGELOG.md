@@ -13,6 +13,8 @@
   deliver its answer. The request ends when the iPhone stops waiting or
   the Mac sleeps, instead of blocking other commands and putting the Mac
   to sleep later.
+- Switching the Keep Awake mode no longer leaves a moment in which the Mac
+  may go to sleep.
 
 ## 1.6.0
 

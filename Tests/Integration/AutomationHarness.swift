@@ -1,5 +1,6 @@
 import AppKit
 import BattisticsCore
+import IOKit.pwr_mgt
 import SwiftUI
 
 /// Runs with a separate bundle identifier and temporary socket. It acquires
@@ -95,11 +96,18 @@ struct AutomationHarness {
         // The saved mode is displayOn; selecting it must still change the live
         // automation mode even though the saved preference has not changed.
         awake.displayedMode = .displayOn
+        precondition(awake.isChanging && holdsAssertion(), "Switching modes must not let the Mac sleep in between")
         try await eventually { !awake.isChanging }
         precondition(awake.session?.mode == .displayOn && automation.activeTaskName == nil)
         let staleStop = try await newClient.request(.init(.stop, sessionID: takeoverID))
         precondition(staleStop.error?.code == .inactive && awake.isActive)
+        awake.displayedMode = .displayMaySleep
+        precondition(awake.isChanging && holdsAssertion())
         awake.stop()
+        precondition(!holdsAssertion(), "Stopping during a switch must release the assertion it kept")
+        try await eventually { !awake.isChanging }
+        precondition(!awake.isActive && !holdsAssertion())
+        awake.mode = savedMode
 
         let retimeTakeover = try await newClient.request(.init(.start, name: "User duration takeover", durationMinutes: 15))
         let retimeTakeoverID = try require(retimeTakeover.status?.sessionID)
@@ -130,6 +138,15 @@ struct AutomationHarness {
     private static func require<T>(_ value: T?) throws -> T {
         guard let value else { throw CocoaError(.coderValueNotFound) }
         return value
+    }
+
+    private static func holdsAssertion() -> Bool {
+        var assertions: Unmanaged<CFDictionary>?
+        guard IOPMCopyAssertionsByProcess(&assertions) == kIOReturnSuccess,
+              let byProcess = assertions?.takeRetainedValue() as? [NSNumber: [[String: Any]]] else { return false }
+        return byProcess[NSNumber(value: getpid())]?.contains {
+            $0[kIOPMAssertionNameKey as String] as? String == "Battistics Keep Awake"
+        } == true
     }
 
     private static func eventually(_ predicate: () -> Bool) async throws {
