@@ -56,6 +56,19 @@ struct AlertRulesTests {
         #expect(alerts == [.lowBattery(percent: 20)])
     }
 
+    @Test func lowBatteryDoesNotRepeatWhenTheGaugeStepsBackUpOnBattery() {
+        var state = AlertState()
+        let config = AlertConfig(lowBatteryThreshold: 20)
+        let readings = [20, 21, 20, 22, 20].map { percent in
+            AlertRules.evaluate(snapshot: snapshot(percent: percent), config: config, state: &state)
+        }
+        #expect(readings == [[.lowBattery(percent: 20)], [], [], [], []])
+
+        _ = AlertRules.evaluate(snapshot: snapshot(percent: 23), config: config, state: &state)
+        #expect(AlertRules.evaluate(snapshot: snapshot(percent: 20), config: config, state: &state)
+                == [.lowBattery(percent: 20)])
+    }
+
     @Test func savedStateKeepsAFullChargeFromAlertingAgainAfterRelaunch() throws {
         var state = AlertState()
         let config = AlertConfig()

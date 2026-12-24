@@ -111,7 +111,8 @@ public enum AlertRules {
                     state.lastDropNotifiedPercent = snapshot.percent
                     alerts.append(.significantDrop(percent: snapshot.percent))
                 }
-            } else {
+            } else if snapshot.percent > config.lowBatteryThreshold + 2 {
+                // The gauge can step back up a point on battery without charging.
                 state.lowBatteryFired = false
                 state.lastDropNotifiedPercent = nil
             }

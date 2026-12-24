@@ -18,6 +18,9 @@
 - After an app update the power helper is registered again only once the
   old one has stopped. If macOS loses its registration, Power says so and
   offers Repair.
+- Battery health alerts wait for a week of daily readings, so a normal
+  swing in the first days no longer looks like a decline. A low battery
+  alert no longer repeats when the charge briefly reads a point higher.
 
 ## 1.6.0
 
