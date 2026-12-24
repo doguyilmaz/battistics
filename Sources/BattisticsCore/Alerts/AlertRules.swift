@@ -174,11 +174,16 @@ public enum AlertRules {
     /// mean something; day-over-day comparison made it noise.
     public static let healthDeclineMargin = 3.0
 
+    /// Fewer recorded days than this leave the median at the mercy of one
+    /// odd reading; with a single day it would be yesterday's value.
+    public static let healthBaselineMinimumDays = 7
+
     /// `lastAlerted` is the health of the previous alert: the baseline median
     /// lags a real drop by weeks, so the same drop must not alert every day.
     public static func healthDropAlert(baseline: [Double], current: Double, enabled: Bool,
                                        lastAlerted: Double? = nil) -> BatteryAlert? {
-        guard enabled, let rawBaseline = BatteryHealth.median(baseline) else { return nil }
+        guard enabled, baseline.count >= healthBaselineMinimumDays,
+            let rawBaseline = BatteryHealth.median(baseline) else { return nil }
         let from = BatteryHealth.display(rawBaseline)
         let to = BatteryHealth.display(current)
         guard to < from - healthDeclineMargin, lastAlerted.map({ to < $0 }) ?? true else { return nil }
