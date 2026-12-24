@@ -9,6 +9,10 @@
   as unknown rather than assigned an estimated version.
 - Explain when nearby permission requests are waiting for Mac setup. Open
   App Settings is offered after a permission denial.
+- Sleep Mac from the iPhone no longer stays pending when the Mac cannot
+  deliver its answer. The request ends when the iPhone stops waiting or
+  the Mac sleeps, instead of blocking other commands and putting the Mac
+  to sleep later.
 
 ## 1.6.0
 

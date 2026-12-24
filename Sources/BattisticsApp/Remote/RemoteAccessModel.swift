@@ -64,8 +64,7 @@ final class RemoteAccessModel {
     @ObservationIgnored private var lastCommand: RemoteStatus.CommandResult?
     @ObservationIgnored private var lastCommandAt: Date?
     /// A phone asked the Mac to sleep; it does once the answer is out.
-    @ObservationIgnored private var sleepRequested = false
-    @ObservationIgnored private var sleepCommandID: String?
+    @ObservationIgnored private var pendingSleep: RemotePendingSleep?
     /// Published as the Mac's last word before sleeping.
     @ObservationIgnored private var sleptAt: Date?
     @ObservationIgnored private var sleepWatcher: SleepWatcher?
@@ -228,11 +227,14 @@ final class RemoteAccessModel {
             retryAt = .now.addingTimeInterval(seconds)
         }
         problem = failure.map(Self.describe)
-        if sleepRequested, let id = sleepCommandID, lastStatus?.lastCommand?.id == id {
-            sleepRequested = false
-            sleepCommandID = nil
-            try? await SystemSleep.now()
-        }
+        if let answered = lastStatus?.lastCommand?.id { await sleepIfRequested(by: answered) }
+    }
+
+    private func sleepIfRequested(by commandID: String) async {
+        guard let pendingSleep, pendingSleep.commandID == commandID else { return }
+        self.pendingSleep = nil
+        guard pendingSleep.isCurrent() else { return }
+        try? await SystemSleep.now()
     }
 
     private func startNearby() {
@@ -263,10 +265,7 @@ final class RemoteAccessModel {
                     guard let self else { throw NearbyError.unavailable }
                     return try await self.executeCommand(request)
                 }, delivered: { [weak self] id in
-                    guard let self, self.sleepRequested, self.sleepCommandID == id else { return }
-                    self.sleepRequested = false
-                    self.sleepCommandID = nil
-                    try? await SystemSleep.now()
+                    await self?.sleepIfRequested(by: id)
                 })
                 let name = RemoteCloud.nearbyCredentialRecordName(for: self.macID, discoveryID: credential.discoveryID)
                 var names = Set(UserDefaults.standard.stringArray(forKey: "remoteNearbyRecords") ?? [])
@@ -291,8 +290,7 @@ final class RemoteAccessModel {
         for item in commandWork.values { item.work.cancel() }
         commandWork = [:]
         activeCommandID = nil
-        sleepRequested = false
-        sleepCommandID = nil
+        pendingSleep = nil
         nearbySetup?.cancel()
         nearby.stop()
         nearbyRegistered = false
@@ -347,7 +345,7 @@ final class RemoteAccessModel {
             guard existing.request.isSameCommand(as: request) else { throw NearbyError.commandCollision }
             return try await existing.work.value
         }
-        let mayExecute = activeCommandID == nil && !sleepRequested
+        let mayExecute = activeCommandID == nil && pendingSleep?.isCurrent() != true
         if mayExecute { activeCommandID = request.id }
         let work = Task<RemoteStatus, Error> { [weak self] in
             guard let self else { throw NearbyError.unavailable }
@@ -371,7 +369,6 @@ final class RemoteAccessModel {
                 guard self.commandIsCurrent(generation) else { throw NearbyError.unavailable }
                 result = .init(id: request.id, failure: mayExecute ? await self.handle(request, generation: generation) : .init(.busy))
                 guard self.commandIsCurrent(generation) else { throw NearbyError.unavailable }
-                if request.operation == .sleep, result.failure == nil { self.sleepCommandID = request.id }
                 try await self.commandJournal.complete(result, accountID: accountID)
             }
             guard self.commandIsCurrent(generation) else { throw NearbyError.unavailable }
@@ -398,6 +395,7 @@ final class RemoteAccessModel {
     /// ends here, whether or not phones are told, and a sharing Mac says so
     /// in the last status the phone will see until wake.
     private func goingToSleep() async {
+        pendingSleep = nil
         awake.endForSleep()
         // macOS waits 8 seconds at most, and the save and push still follow.
         let deadline = Date.now.addingTimeInterval(2)
@@ -408,6 +406,7 @@ final class RemoteAccessModel {
     }
 
     private func woke() {
+        pendingSleep = nil
         guard sleptAt != nil else { return }
         sleptAt = nil
         publishSoon(force: true)
@@ -415,7 +414,7 @@ final class RemoteAccessModel {
 
     /// Ends Keep Awake and waits for a closed-lid session to give back
     /// macOS's sleep setting, so the answer says whether the Mac can sleep.
-    private func prepareToSleep(generation: Int) async -> RemoteFailure? {
+    private func prepareToSleep(_ request: RemoteRequest, generation: Int) async -> RemoteFailure? {
         guard commandIsCurrent(generation) else { return .init(.unavailable) }
         if awake.isActive || awake.isChanging { awake.stop(reason: .phone) }
         let deadline = Date.now.addingTimeInterval(10)
@@ -428,7 +427,7 @@ final class RemoteAccessModel {
         if awake.isChanging || sleepDisabled {
             return .init(.startFailed, String(localized: "Sleep is turned off on this Mac. Choose Allow Sleep in Battistics › Power."))
         }
-        sleepRequested = true
+        pendingSleep = .init(commandID: request.id)
         return nil
     }
 
@@ -663,7 +662,7 @@ final class RemoteAccessModel {
         case .extend:
             return extend(request)
         case .sleep:
-            return await prepareToSleep(generation: generation)
+            return await prepareToSleep(request, generation: generation)
         case .unknown:
             return .init(.invalidRequest)
         }
