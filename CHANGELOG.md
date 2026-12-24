@@ -21,6 +21,9 @@
 - Battery health alerts wait for a week of daily readings, so a normal
   swing in the first days no longer looks like a decline. A low battery
   alert no longer repeats when the charge briefly reads a point higher.
+- Deleting the history removes everything or nothing and reports a
+  failure. Switching quickly between history charts no longer shows the
+  previous chart.
 
 ## 1.6.0
 
