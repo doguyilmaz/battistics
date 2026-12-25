@@ -23,10 +23,10 @@ export function statusItemHTML(state: SimState): string {
       },
       `class="si-glyph${inside ? " si-inside" : ""}"`,
     );
-    if (inside && state.charging) html += symbolHTML("bolt.fill", 11, "si-bolt");
+    if (inside && state.charging) html += symbolHTML("lightning-fill", 11, "si-bolt");
   }
   if (texts.length) html += `<span class="si-text">${texts.join(" ")}</span>`;
-  if (c.awakeIcon && state.session) html += symbolHTML("cup.and.saucer.fill", 12, "si-cup");
+  if (c.awakeIcon && state.session) html += symbolHTML("coffee-fill", 12, "si-cup");
   return html;
 }
 

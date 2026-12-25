@@ -9,12 +9,12 @@ import { appStoreURL } from "../lib/links";
 import qrSVG from "../assets/app-store-qr.svg?raw";
 
 const features = [
-  { icon: "laptopcomputer", title: "The whole battery, anywhere", text: "Charge and its last day, time left, power, health and heat, plus the network the Mac is on and whether its lid is shut." },
-  { icon: "cup.and.saucer.fill", title: "Keep Awake from your pocket", text: "Start any mode for any duration, lid closed included, and stop it again. Switch Low Power Mode or turn the display off." },
-  { icon: "personalhotspot", title: "Ready for the bag", text: "Set the Mac to join your Hotspot for internet with its lid shut. Bag Ready checks the connection before you close it." },
-  { icon: "lock.fill", title: "Lock Screen and Control Center", text: "A Live Activity counts down with buttons for 30 more minutes and Stop, next to widgets and Control Center and Action Button controls." },
-  { icon: "bell.badge", title: "Alerts that matter", text: "Hear about unexpected session endings, low battery, heat, a Mac that stops answering or the charge level you picked. Apple push notifications can arrive while the app is closed. Delivery depends on the system and connection." },
-  { icon: "icloud", title: "Connected near and far", text: "Your Apple Account brings your Macs together through private iCloud. Nearby, Remote can use your local network or Bluetooth. If a command can’t get through, it tries another available connection. No extra account or relay." },
+  { icon: "laptop", title: "The whole battery, anywhere", text: "Charge and its last day, time left, power, health and heat, plus the network the Mac is on and whether its lid is shut." },
+  { icon: "coffee-fill", title: "Keep Awake from your pocket", text: "Start any mode for any duration, lid closed included, and stop it again. Switch Low Power Mode or turn the display off." },
+  { icon: "broadcast", title: "Ready for the bag", text: "Set the Mac to join your Hotspot for internet with its lid shut. Bag Ready checks the connection before you close it." },
+  { icon: "lock-simple-fill", title: "Lock Screen and Control Center", text: "A Live Activity counts down with buttons for 30 more minutes and Stop, next to widgets and Control Center and Action Button controls." },
+  { icon: "bell-ringing", title: "Alerts that matter", text: "Hear about unexpected session endings, low battery, heat, a Mac that stops answering or the charge level you picked. Apple push notifications can arrive while the app is closed. Delivery depends on the system and connection." },
+  { icon: "cloud", title: "Connected near and far", text: "Your Apple Account brings your Macs together through private iCloud. Nearby, Remote can use your local network or Bluetooth. If a command can’t get through, it tries another available connection. No extra account or relay." },
 ];
 
 const phones = [
@@ -38,10 +38,10 @@ const phones = [
   <div class="head">
     <div>
       <div class="store-row">
-        <a class="store" href={appStoreURL}><Fragment set:html={symbolHTML("iphone", 14)} />Free on the App Store</a>
+        <a class="store" href={appStoreURL}><Fragment set:html={symbolHTML("device-mobile", 14)} />Free on the App Store</a>
         <div class="qr" data-qr>
           <button type="button" class="qr-toggle" aria-expanded="false" aria-controls="app-store-qr" aria-label="Show a QR code for your iPhone">
-            <Fragment set:html={symbolHTML("qrcode", 15)} />
+            <Fragment set:html={symbolHTML("qr-code", 15)} />
           </button>
           <div class="qr-card" id="app-store-qr" role="img" aria-label="QR code for Battistics Remote on the App Store">
             <Fragment set:html={qrSVG} />

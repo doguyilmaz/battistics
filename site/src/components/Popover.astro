@@ -22,7 +22,7 @@ const durations = [
   <header>
     <span class="head-glyph" data-head-glyph set:html={glyphSVG({ shape: "bat", fraction: 0.82, charging: false })} />
     <strong>Battistics</strong>
-    <span class="pin" set:html={symbolHTML("pin", 12)} />
+    <span class="pin" set:html={symbolHTML("push-pin", 12)} />
     <span class="badge">Good</span>
   </header>
 
@@ -30,7 +30,7 @@ const durations = [
     <div class="session-clip">
       <div class="session">
         <div class="session-top">
-          <span class="session-title"><Fragment set:html={symbolHTML("cup.and.saucer.fill", 13)} />Keep Awake</span>
+          <span class="session-title"><Fragment set:html={symbolHTML("coffee-fill", 13)} />Keep Awake</span>
           <button type="button" class="mini" data-stop>Stop</button>
         </div>
         <div class="session-sub"><span>Started manually</span><span data-session-left>Until turned off</span></div>
@@ -44,9 +44,9 @@ const durations = [
         <circle cx="50" cy="50" r="42" class="track" />
         <circle cx="50" cy="50" r="42" class="value" style={`stroke-dasharray:${C.toFixed(2)};stroke-dashoffset:${(C * 0.18).toFixed(2)}`} data-charge-arc />
       </svg>
-      <span class="sym top" data-bolt hidden set:html={symbolHTML("bolt.fill", 11)} />
+      <span class="sym top" data-bolt hidden set:html={symbolHTML("lightning-fill", 11)} />
       <span class="ring-value" data-charge-value>82%</span>
-      <span class="sym bottom" data-leaf hidden set:html={symbolHTML("leaf.fill", 11)} />
+      <span class="sym bottom" data-leaf hidden set:html={symbolHTML("leaf-fill", 11)} />
       <figcaption>Charge</figcaption>
     </figure>
     <figure data-tone="green">
@@ -104,7 +104,7 @@ const durations = [
     <span class="spacer"></span>
     <div class="menu-wrap">
       <button type="button" class="btn icon" data-menu-button="lowpower" aria-haspopup="menu" aria-expanded="false" aria-label="Low Power Mode">
-        <span class="leaf-icon off" set:html={symbolHTML("leaf", 12)} /><span class="leaf-icon on" set:html={symbolHTML("leaf.fill", 12)} />
+        <span class="leaf-icon off" set:html={symbolHTML("leaf", 12)} /><span class="leaf-icon on" set:html={symbolHTML("leaf-fill", 12)} />
       </button>
       <div class="menu" role="menu" data-menu="lowpower" hidden>
         <p class="menu-title">Low Power Mode</p>
@@ -115,10 +115,10 @@ const durations = [
     </div>
     <div class="menu-wrap split">
       <button type="button" class="btn icon" data-awake-toggle aria-label="Keep Awake">
-        <span class="cup off" set:html={symbolHTML("cup.and.saucer", 12)} /><span class="cup on" set:html={symbolHTML("cup.and.saucer.fill", 12)} />
+        <span class="cup off" set:html={symbolHTML("coffee", 12)} /><span class="cup on" set:html={symbolHTML("coffee-fill", 12)} />
       </button>
       <button type="button" class="btn chevron" data-menu-button="awake" aria-haspopup="menu" aria-expanded="false" aria-label="Keep Awake options">
-        <Fragment set:html={symbolHTML("chevron.down", 5)} />
+        <Fragment set:html={symbolHTML("caret-down-bold", 5)} />
       </button>
       <div class="menu" role="menu" data-menu="awake" hidden>
         <button type="button" role="menuitem" data-stop hidden>Turn Off</button>
@@ -133,7 +133,7 @@ const durations = [
       </div>
     </div>
     <div class="menu-wrap">
-      <button type="button" class="btn icon" data-menu-button="app" aria-haspopup="menu" aria-expanded="false" aria-label="Settings and more" set:html={symbolHTML("gearshape", 12)} />
+      <button type="button" class="btn icon" data-menu-button="app" aria-haspopup="menu" aria-expanded="false" aria-label="Settings and more" set:html={symbolHTML("gear-six", 12)} />
       <div class="menu" role="menu" data-menu="app" hidden>
         <a role="menuitem" href="/docs/menu-bar/">Settings…</a>
         <a role="menuitem" href="#download">Check for Updates…</a>

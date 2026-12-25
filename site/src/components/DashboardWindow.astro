@@ -19,36 +19,36 @@ const groups = [
   {
     title: "Battery",
     panes: [
-      { id: "overview", label: "Overview", icon: "gauge.with.dots.needle.67percent", image: overview, about: "Charge, health and cycles at a glance, then every capacity and live reading, and the adapter in use." },
-      { id: "history", label: "History", icon: "chart.xyaxis.line", image: history, about: "Charge, power, temperature and health by day, week, month and year, with time on battery, charging and full." },
-      { id: "energy", label: "Energy", icon: "bolt.circle", image: energy, about: "Power coming in, used by the Mac and drawn from the battery, and the apps using the most, measured only while you look." },
+      { id: "overview", label: "Overview", icon: "gauge", image: overview, about: "Charge, health and cycles at a glance, then every capacity and live reading, and the adapter in use." },
+      { id: "history", label: "History", icon: "chart-line", image: history, about: "Charge, power, temperature and health by day, week, month and year, with time on battery, charging and full." },
+      { id: "energy", label: "Energy", icon: "lightning", image: energy, about: "Power coming in, used by the Mac and drawn from the battery, and the apps using the most, measured only while you look." },
       { id: "peripherals", label: "Peripherals", icon: "keyboard", image: peripherals, about: "Keyboards, mice, trackpads and headphones that report a battery." },
     ],
   },
   {
     title: "Controls",
     panes: [
-      { id: "awake", label: "Keep Awake", icon: "cup.and.saucer", image: keepAwake, about: "Keep Awake with its modes, ready-made profiles and the protection that stops it on low battery or heat." },
-      { id: "power", label: "Power", icon: "bolt.batteryblock", image: power, about: "Low Power Mode, the sleep timers, and the helper that changes them without a password." },
-      { id: "iphone", label: "iPhone", icon: "iphone", image: phone, about: "Show this Mac in Battistics Remote and let the iPhone start closed-lid sessions." },
+      { id: "awake", label: "Keep Awake", icon: "coffee", image: keepAwake, about: "Keep Awake with its modes, ready-made profiles and the protection that stops it on low battery or heat." },
+      { id: "power", label: "Power", icon: "battery-charging", image: power, about: "Low Power Mode, the sleep timers, and the helper that changes them without a password." },
+      { id: "iphone", label: "iPhone", icon: "device-mobile", image: phone, about: "Show this Mac in Battistics Remote and let the iPhone start closed-lid sessions." },
     ],
   },
   {
     title: "Settings",
     panes: [
-      { id: "general", label: "General", icon: "gearshape", image: general, about: "Start at login, Dock and menu bar visibility, theme and the app icon." },
-      { id: "menubar", label: "Menu Bar", icon: "menubar.rectangle", image: menubar, about: "Icon style, the readings beside it and the colours it takes." },
-      { id: "notifications", label: "Notifications", icon: "bell.badge", image: notifications, about: "Low battery, full charge, charge limit, heat and health alerts, each with its own threshold." },
-      { id: "data", label: "Data", icon: "internaldrive", image: data, about: "Power and temperature recording, CSV export and import, and how much history is on disk." },
+      { id: "general", label: "General", icon: "gear-six", image: general, about: "Start at login, Dock and menu bar visibility, theme and the app icon." },
+      { id: "menubar", label: "Menu Bar", icon: "app-window", image: menubar, about: "Icon style, the readings beside it and the colours it takes." },
+      { id: "notifications", label: "Notifications", icon: "bell-ringing", image: notifications, about: "Low battery, full charge, charge limit, heat and health alerts, each with its own threshold." },
+      { id: "data", label: "Data", icon: "hard-drive", image: data, about: "Power and temperature recording, CSV export and import, and how much history is on disk." },
     ],
   },
   {
     title: "Developer",
-    panes: [{ id: "automation", label: "Automation", icon: "terminal", image: automation, about: "Keep the Mac awake for exactly as long as a terminal command or an AI task runs." }],
+    panes: [{ id: "automation", label: "Automation", icon: "terminal-window", image: automation, about: "Keep the Mac awake for exactly as long as a terminal command or an AI task runs." }],
   },
   {
     title: "Help",
-    panes: [{ id: "help", label: "Help & Assistant", icon: "questionmark.circle", image: help, about: "A guided tour, built-in answers and, on macOS 26, an on-device assistant that only points to them." }],
+    panes: [{ id: "help", label: "Help & Assistant", icon: "question", image: help, about: "A guided tour, built-in answers and, on macOS 26, an on-device assistant that only points to them." }],
   },
 ];
 const first = groups[0].panes[0];
