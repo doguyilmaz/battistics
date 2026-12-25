@@ -19,7 +19,8 @@ right away.
 - The adapter-disconnect warning is opt-in. Only an observed adapter-to-battery
   change during a session counts; unplugging never stops the session.
 - A warning arrives as a notification. When macOS shows none for the app, it
-  opens in a small window that can stop the session.
+  opens in a small window that can stop the session. The app cannot see a
+  Focus, which can hold the banner back; the popover still shows the warning.
 - A stop keeps its reason on screen and never restarts by itself. The in-app
   window waits for unlock.
 - All of this is best effort while the app runs; it cannot warn before an abrupt
