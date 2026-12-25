@@ -88,33 +88,35 @@ struct AppearanceSettings: View {
 
     private func stylePicker(_ style: MenuBarIconStyle) -> some View {
         let selected = style == iconStyle
-        return VStack(spacing: 4) {
-            Image(
-                nsImage: BatGlyph.image(
-                    size: NSSize(width: 58, height: 36),
-                    fillFraction: 0.8, charging: false,
-                    color: .labelColor, shape: style,
-                    percentage: percentInside && showGlyph ? 57 : nil)
-            )
-            Text(style.label)
-                .font(.caption)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-        .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(selected ? Color.accentColor.opacity(0.14) : Color.clear)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(
-                    selected ? Color.accentColor : Color.secondary.opacity(0.25),
-                    lineWidth: selected ? 2 : 1)
-        )
-        .contentShape(RoundedRectangle(cornerRadius: 10))
-        .onTapGesture {
+        return Button {
             iconStyleRaw = style.rawValue
+        } label: {
+            VStack(spacing: 4) {
+                Image(
+                    nsImage: BatGlyph.image(
+                        size: NSSize(width: 58, height: 36),
+                        fillFraction: 0.8, charging: false,
+                        color: .labelColor, shape: style,
+                        percentage: percentInside && showGlyph ? 57 : nil)
+                )
+                Text(style.label)
+                    .font(.caption)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(selected ? Color.accentColor.opacity(0.14) : Color.clear)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(
+                        selected ? Color.accentColor : Color.secondary.opacity(0.25),
+                        lineWidth: selected ? 2 : 1)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 10))
         }
+        .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
 
