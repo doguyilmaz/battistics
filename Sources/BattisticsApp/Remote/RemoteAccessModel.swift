@@ -821,7 +821,7 @@ final class RemoteAccessModel {
                 isCharging: snapshot.isCharging,
                 onAdapter: snapshot.externalConnected,
                 minutesRemaining: snapshot.timeRemainingMin,
-                healthPercent: Int(snapshot.displayHealthPercent.rounded()),
+                healthPercent: snapshot.hasHealthReading ? Int(snapshot.displayHealthPercent.rounded()) : nil,
                 lowPowerMode: lowPower,
                 watts: roundedWatts,
                 adapterWatts: snapshot.adapter?.watts,
