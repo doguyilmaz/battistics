@@ -24,3 +24,10 @@ The bundled `battistics-mcp` executable links:
 Versions are recorded in `Package.resolved`. SwiftNIO and its dependencies are
 resolved by the SDK package for its separate conformance tools; Battistics does
 not link those tools.
+
+## Phosphor Icons
+
+Icons on the website, in `site/public/symbols`. The apps do not include them.
+https://github.com/phosphor-icons/core
+
+Licensed under the MIT License; the text is in `site/public/symbols/LICENSE`.
