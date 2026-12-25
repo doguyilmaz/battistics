@@ -13,9 +13,9 @@ git tag v1.0.1
 git push origin v1.0.1
 ```
 
-The `Release` workflow stamps the SemVer marketing version and its integer
-`GITHUB_RUN_NUMBER` build number into `project.yml`, runs the core
-tests, builds and signs the app, notarizes and staples the DMG, generates a
+The `Release` workflow first runs the same checks as CI. When they pass it
+stamps the SemVer marketing version and its integer `GITHUB_RUN_NUMBER` build
+number into `project.yml`, builds and signs the app, notarizes and staples the DMG, generates a
 Sparkle-signed `appcast-2.xml` and publishes them to a GitHub release. The
 `SUFeedURL` points at `releases/latest/download/appcast-2.xml`, so the feed URL
 never changes between releases (see "Two appcasts" below).
@@ -33,7 +33,8 @@ Set these once with `gh secret set <NAME>`:
 | `APPLE_TEAM_ID` | 10 character team identifier |
 | `NOTARY_PASSWORD` | App-specific password for notarytool |
 | `SPARKLE_PRIVATE_KEY` | Sparkle EdDSA private key (see below) |
-| `MACOS_PROVISIONING_PROFILE` | Developer ID profile with iCloud and Push for `com.doguyilmaz.Battistics`, base64: `base64 -i Battistics_Developer_ID.provisionprofile \| pbcopy`. It must list the certificate in `MACOS_CERT_P12` (the one expiring in 2031); signing stops the release when it does not. Without it a release has no iCloud and cannot reach the iPhone app. |
+| `MACOS_PROVISIONING_PROFILE` | Developer ID profile with iCloud and Push for `com.doguyilmaz.Battistics`, base64: `base64 -i Battistics_Developer_ID.provisionprofile \| pbcopy`. It must list the certificate in `MACOS_CERT_P12` (the one expiring in 2031); signing stops the release when it does not. The release stops without it, because the app could not reach iCloud or the iPhone app. |
+| `HOMEBREW_TAP_GITHUB_TOKEN` | Token with contents write on the Homebrew tap. Without it the release succeeds but the cask is not updated |
 
 ## The Sparkle key
 

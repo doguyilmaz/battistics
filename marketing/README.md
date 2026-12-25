@@ -1,12 +1,12 @@
 # Battistics Remote marketing
 
-The iPhone campaign is **Companion**: seven English/Turkish compositions combining the night-watch bat, a miniature desk in a pocket and a closed Mac on a train. Real app screenshots and enlarged native panels show the nearby dashboard, Keep Awake, Live Activity, battery details and accessories. The owner accepted this screenshot series on 2026-11-16 and asked to preserve it. Universal/header/search creatives are also complete, exported and uploaded to ASC; see [asset status](docs/asset-status.md) for placement and submission status.
+The iPhone campaign is **Companion**: seven English/Turkish compositions combining the night-watch bat, a miniature desk in a pocket and a closed Mac on a train. Real app screenshots and enlarged native panels show the nearby dashboard, Keep Awake, Live Activity, battery details and accessories.
 
 Exported previews: [English](docs/companion-en.png) · [Türkçe](docs/companion-tr.png).
 
-Creative previews: [header EN](docs/creatives/creative-header-en.png) · [header TR](docs/creatives/creative-header-tr.png) · [search EN](docs/creatives/creative-search-en.png) · [search TR](docs/creatives/creative-search-tr.png). Run `node scripts/seed-creatives.mjs` to restore these three localized decks without changing the accepted iPhone deck, then `node scripts/export-creatives.mjs` against the running editor. Eight opaque RGB exports are checked for dimensions, text layout and art-safe bounds.
+Creative previews: [header EN](docs/creatives/creative-header-en.png) · [header TR](docs/creatives/creative-header-tr.png) · [search EN](docs/creatives/creative-search-en.png) · [search TR](docs/creatives/creative-search-tr.png). Run `node scripts/seed-creatives.mjs` to restore these three localized decks without changing the iPhone deck, then `node scripts/export-creatives.mjs` against the running editor. Eight opaque RGB exports are checked for dimensions, text layout and art-safe bounds.
 
-The editable source is `app-store-screenshots.json`; localized wording lives in [copy/companion.json](copy/companion.json). [The creative brief](docs/creative-direction.md) records the visual system, typography, sources and limits. The selected artwork, native captures, Instrument Sans variable font and OFL licence are tracked. Exact image-generation prompts and a reusable transparent mascot pose are included. Optional Apple bezels stay local; the editor falls back to a built-in frame.
+The editable source is `app-store-screenshots.json`; localized wording lives in [copy/companion.json](copy/companion.json). [The creative brief](docs/creative-direction.md) records the visual system, typography, sources and limits. The selected artwork, native captures, Instrument Sans variable font and OFL licence are tracked. A reusable transparent mascot pose is included. Optional Apple bezels stay local; the editor falls back to a built-in frame.
 
 Run `node scripts/build-companion-assets.mjs` to rebuild native viewports and scene crops. `node scripts/seed-companion.mjs` restores this starting iPhone composition from the copy file while preserving other device decks; it overwrites later iPhone edits. The existing editor supports localized overlay paths, variable font weights, text leading and tracking.
 
@@ -71,7 +71,7 @@ The iOS device menu has **iPhone Duo outer** and **iPhone Duo inner**; the **Ori
 
 Each display *and* orientation is its own deck (`duo-outer`, `duo-outer-landscape`, `duo-inner`, `duo-inner-landscape` in `slidesByDevice`), so turning a deck never rewrites your placements: portrait and landscape keep independent compositions. ZIPs go to `ios/<target>/<WxH>/<locale>/`.
 
-Duo decks have their own placements, based on the first published Duo sets and Apple's guidance. The research and its sources are in [`../iphone-duo.md`](../iphone-duo.md).
+Duo decks have their own placements, following Apple's guidance.
 
 - **Landscape decks** put the caption across the top and make the device the hero, wide enough that a two-pane capture reads. In **Hero** the device bleeds off the bottom.
 - **Portrait decks** use phone placements sized from the frame's own aspect.
