@@ -100,6 +100,11 @@ public enum AlertRules {
         }
 
         if config.lowBatteryEnabled, !snapshot.externalConnected {
+            // An alert sent for a higher threshold does not count for the one set now.
+            if let last = state.lastDropNotifiedPercent, last > config.lowBatteryThreshold {
+                state.lowBatteryFired = false
+                state.lastDropNotifiedPercent = nil
+            }
             if snapshot.percent <= config.lowBatteryThreshold {
                 if !state.lowBatteryFired {
                     state.lowBatteryFired = true
@@ -111,11 +116,8 @@ public enum AlertRules {
                     state.lastDropNotifiedPercent = snapshot.percent
                     alerts.append(.significantDrop(percent: snapshot.percent))
                 }
-            } else if snapshot.percent > config.lowBatteryThreshold + 2
-                        || state.lastDropNotifiedPercent.map({ $0 > config.lowBatteryThreshold }) == true {
-                // The gauge can step back up a point on battery without
-                // charging. An alert sent for a higher threshold does not
-                // count for the one set now.
+            } else if snapshot.percent > config.lowBatteryThreshold + 2 {
+                // The gauge can step back up a point on battery without charging.
                 state.lowBatteryFired = false
                 state.lastDropNotifiedPercent = nil
             }
