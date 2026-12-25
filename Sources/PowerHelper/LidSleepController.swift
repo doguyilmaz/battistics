@@ -147,7 +147,7 @@ final class LidSleepController: @unchecked Sendable {
             } catch {
                 reply(EIO); return
             }
-            Self.waitUntilApplied(false)
+            if Self.waitUntilApplied(false) { endRollback() }
             sleepIfLidClosed(attempt: 0)
             reply(0)
         }
@@ -159,7 +159,11 @@ final class LidSleepController: @unchecked Sendable {
             let isPending = rollback != nil
             _ = lease.shutdown()
             // A removed helper has no next process to go on with it.
-            if isPending, (try? setSleepDisabled(false)) != nil { endRollback() }
+            if isPending, (try? setSleepDisabled(false)) != nil {
+                endRollback()
+                // The one it queued would not run before the exit.
+                sleepIfLidClosed(attempt: 0)
+            }
         }
     }
 
@@ -204,7 +208,6 @@ final class LidSleepController: @unchecked Sendable {
     /// moment later. The lease reads back right after writing and would take
     /// the old value for someone else's change, so give powerd up to two
     /// seconds to catch up before it looks.
-    @discardableResult
     private static func waitUntilApplied(_ disabled: Bool) -> Bool {
         for _ in 0..<40 {
             if (try? SystemSleep.isDisabledSynchronously()) == disabled { return true }
