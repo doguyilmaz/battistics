@@ -11,23 +11,20 @@ final class LidSleepController: @unchecked Sendable {
     private var lease: LidSleepLease!
     private var timer: DispatchSourceTimer?
     private var recoveryFailed = false
+    private var rollback: LidSleepRollback?
 
     private init() {
         queue.async { [self] in
             lease = LidSleepLease(
                 read: { try SystemSleep.isDisabledSynchronously() },
                 write: { [self] disabled in
-                    let arguments = ["-a", "disablesleep", disabled ? "1" : "0"]
-                    do { _ = try Self.pmset(arguments) } catch {
-                        // The lease never replays a rollback, so one failed
-                        // call would leave the Mac unable to sleep.
+                    do { try setSleepDisabled(disabled) } catch {
                         guard !disabled else { throw error }
-                        _ = try Self.pmset(arguments)
+                        do { try setSleepDisabled(false) } catch {
+                            startRollback(after: 5)
+                            throw error
+                        }
                     }
-                    Self.waitUntilApplied(disabled)
-                    // Queued, so it runs after the lease has verified the
-                    // write and dropped its session.
-                    if !disabled { queue.async { self.sleepIfLidClosed(attempt: 0) } }
                 },
                 save: { [journal] record in
                     try record.encoded().write(to: journal, options: .atomic)
@@ -61,11 +58,40 @@ final class LidSleepController: @unchecked Sendable {
                 // failure must not prohibit a later explicit user session.
                 _ = lease.recover(journal: record)
             } else {
-                // A damaged record names no override to undo, and keeping it
-                // would refuse every closed-lid session from now on.
+                // Only a session leaves a record, so an override still on is
+                // taken for its own. Keeping the record would refuse every
+                // closed-lid session from now on.
                 try FileManager.default.removeItem(at: journal)
+                startRollback(after: 0)
             }
         } catch { recoveryFailed = true }
+    }
+
+    private func setSleepDisabled(_ disabled: Bool) throws {
+        _ = try Self.pmset(["-a", "disablesleep", disabled ? "1" : "0"])
+        let isApplied = Self.waitUntilApplied(disabled)
+        guard !disabled else { return }
+        guard isApplied else { throw CocoaError(.fileWriteUnknown) }
+        // Queued, so it runs after the lease has verified the write and
+        // dropped its session.
+        queue.async { self.sleepIfLidClosed(attempt: 0) }
+    }
+
+    private func startRollback(after seconds: TimeInterval) {
+        guard rollback == nil else { return }
+        rollback = LidSleepRollback()
+        continueRollback(after: seconds)
+    }
+
+    private func continueRollback(after seconds: TimeInterval) {
+        queue.asyncAfter(deadline: .now() + seconds) { [self] in
+            guard var attempt = rollback else { return }
+            let next = attempt.attempt(sessionActive: lease.expirationDate != nil,
+                                       read: { try SystemSleep.isDisabledSynchronously() },
+                                       write: { try setSleepDisabled($0) })
+            rollback = next == nil ? nil : attempt
+            if let next { continueRollback(after: next) }
+        }
     }
 
     func acquire(owner: UUID, session: UUID, reply: @escaping @Sendable (Int32) -> Void) {
@@ -156,11 +182,13 @@ final class LidSleepController: @unchecked Sendable {
     /// moment later. The lease reads back right after writing and would take
     /// the old value for someone else's change, so give powerd up to two
     /// seconds to catch up before it looks.
-    private static func waitUntilApplied(_ disabled: Bool) {
+    @discardableResult
+    private static func waitUntilApplied(_ disabled: Bool) -> Bool {
         for _ in 0..<40 {
-            if (try? SystemSleep.isDisabledSynchronously()) == disabled { return }
+            if (try? SystemSleep.isDisabledSynchronously()) == disabled { return true }
             Thread.sleep(forTimeInterval: 0.05)
         }
+        return false
     }
 
     /// `kIOReturnNotPermitted`, which Swift cannot import: it is built from
