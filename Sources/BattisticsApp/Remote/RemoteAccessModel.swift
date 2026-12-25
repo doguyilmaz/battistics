@@ -424,6 +424,11 @@ final class RemoteAccessModel {
     /// macOS's sleep setting, so the answer says whether the Mac can sleep.
     private func prepareToSleep(_ request: RemoteRequest, generation: Int) async -> RemoteFailure? {
         guard commandIsCurrent(generation) else { return .init(.unavailable) }
+        let sleep = RemotePendingSleep(commandID: request.id, sentAt: request.sentAt)
+        // Too late to sleep, so Keep Awake must not end for it either.
+        guard sleep.isCurrent() else {
+            return .init(.startFailed, String(localized: "The request reached the Mac too late. Try again."))
+        }
         if awake.isActive || awake.isChanging { awake.stop(reason: .phone) }
         let deadline = Date.now.addingTimeInterval(10)
         while awake.isChanging, Date.now < deadline, commandIsCurrent(generation) {
@@ -435,7 +440,7 @@ final class RemoteAccessModel {
         if awake.isChanging || sleepDisabled {
             return .init(.startFailed, String(localized: "Sleep is turned off on this Mac. Choose Allow Sleep in Battistics › Power."))
         }
-        pendingSleep = .init(commandID: request.id, sentAt: request.sentAt)
+        pendingSleep = sleep
         return nil
     }
 

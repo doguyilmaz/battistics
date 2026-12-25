@@ -6703,6 +6703,23 @@
         }
       }
     },
+    "The request reached the Mac too late. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The request reached the Mac too late. Try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstek Mac’e çok geç ulaştı. Tekrar dene."
+          }
+        }
+      }
+    },
     "The system sleep setting changed elsewhere. Your current setting was kept.": {
       "extractionState": "manual",
       "localizations": {
