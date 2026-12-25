@@ -150,5 +150,10 @@ final class KeepAwakeNoticeController {
         self.panel = panel
         pendingMessage = nil
         panel.orderFrontRegardless()
+        // The panel never takes focus, so VoiceOver would not notice it.
+        NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested, userInfo: [
+            .announcement: "\(pendingTitle). \(message)",
+            .priority: NSAccessibilityPriorityLevel.high.rawValue,
+        ])
     }
 }
