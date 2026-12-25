@@ -7,8 +7,10 @@ interface Props {
   description: string;
   lang?: string;
   ogImage?: string;
+  /** The page's main typeface, fetched before the styles ask for it. */
+  font?: string;
 }
-const { title, description, lang = "en", ogImage = "/og.png" } = Astro.props;
+const { title, description, lang = "en", ogImage = "/og.png", font = "/fonts/bricolage-latin.woff2" } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -23,7 +25,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <slot name="head" />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" href="/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     <meta name="theme-color" content="#f2f5f0" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f1412" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
