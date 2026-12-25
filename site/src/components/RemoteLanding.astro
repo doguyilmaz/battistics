@@ -8,8 +8,8 @@ import pocket from "../../../marketing/public/artwork/companion/pocket.png";
 import journey from "../../../marketing/public/artwork/companion/journey.png";
 import enPhone from "../../../marketing/public/screenshots/apple/iphone/en/01-nearby.png";
 import trPhone from "../../../marketing/public/screenshots/apple/iphone/tr/01-nearby.png";
-import enActivity from "../../../marketing/public/artwork/companion/en/activity.svg?url";
-import trActivity from "../../../marketing/public/artwork/companion/tr/activity.svg?url";
+import enActivity from "../assets/shots/live-activity-en.webp";
+import trActivity from "../assets/shots/live-activity-tr.webp";
 
 interface Props { locale?: "en" | "tr"; }
 const {locale="en"}=Astro.props;
@@ -41,7 +41,7 @@ const copy=tr?{
 };
 ---
 
-<Page title={copy.title} description={copy.intro} lang={locale} ogImage={tr?"/remote-og-tr.png":"/remote-og.png"}>
+<Page title={copy.title} description={copy.intro} lang={locale} ogImage={tr?"/remote-og-tr.png":"/remote-og.png"} font="/fonts/instrument-sans-latin.woff2">
   <Fragment slot="head">
     <link rel="alternate" hreflang="en" href={new URL("/remote/", Astro.site)} />
     <link rel="alternate" hreflang="tr" href={new URL("/tr/remote/", Astro.site)} />
@@ -72,7 +72,7 @@ const copy=tr?{
       </section>
       <section class="journey feature">
         <div class="feature-copy"><h2>{copy.journey[0]}</h2><p>{copy.journey[1]}</p><p class="limits">{copy.limits}</p></div>
-        <div class="journey-art"><Image src={journey} alt={tr?"Tren masasının üzerinde kapalı bir dizüstü bilgisayar":"A closed laptop on a train’s window table"} widths={[500,800]} sizes="(max-width: 760px) 100vw, 50vw" class="journey-photo" /><img src={tr?trActivity:enActivity} alt={tr?"Süre Ekle ve Durdur düğmeleriyle gerçek Canlı Etkinlik":"The actual Live Activity with Add Time and Stop controls"} class="activity" loading="lazy" /></div>
+        <div class="journey-art"><Image src={journey} alt={tr?"Tren masasının üzerinde kapalı bir dizüstü bilgisayar":"A closed laptop on a train’s window table"} widths={[500,800]} sizes="(max-width: 760px) 100vw, 50vw" class="journey-photo" /><Image src={tr?trActivity:enActivity} alt={tr?"Süre Ekle ve Durdur düğmeleriyle gerçek Canlı Etkinlik":"The actual Live Activity with Add Time and Stop controls"} widths={[660,1315]} sizes="(max-width: 760px) 100vw, 50vw" class="activity" /></div>
       </section>
       <section class="connection"><div><h2>{copy.routes[0]}</h2><p>{copy.routes[1]}</p></div><div><h2>{copy.privacy[0]}</h2><p>{copy.privacy[1]}</p></div></section>
       <section class="try"><p>{copy.sample}</p><a class="download" href={appStoreURL}>{copy.download}<span aria-hidden="true"> ↗</span></a></section>
@@ -82,7 +82,7 @@ const copy=tr?{
 </Page>
 
 <style>
-  @font-face { font-family:"Remote Instrument"; src:url("/fonts/instrument-sans.ttf") format("truetype"); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:"Remote Instrument"; src:url("/fonts/instrument-sans-latin.woff2") format("woff2"); font-weight:400 700; font-display:swap; }
   .remote-page { --night:#002d30; --ivory:#f3f0e7; --mint:#eaf1ee; --citron:#d5ef80; color:var(--ivory); background:var(--night); font-family:"Remote Instrument",sans-serif; }
   .nav,.hero,.feature,.connection,.try,footer { max-width:1280px; margin:auto; padding-left:clamp(24px,5vw,72px); padding-right:clamp(24px,5vw,72px); }
   .nav { display:flex; justify-content:space-between; align-items:center; padding-top:28px; padding-bottom:24px; font-size:15px; font-weight:600; }

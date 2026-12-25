@@ -137,7 +137,10 @@ final class KeepAwakeModel {
         }
         cancelApprovalWait()
         let previousLeaseID = session?.mode == .lidClosed ? sessionID : nil
-        clearLocalSession()
+        // Switching modes keeps the running assertion until the new one is
+        // taken: the helper can need seconds, and a Mac whose idle timer has
+        // already run out would sleep in between.
+        clearLocalSession(keepingAssertion: previous != nil)
         sessionID = id
         isChanging = true
         errorMessage = nil
@@ -454,7 +457,7 @@ final class KeepAwakeModel {
         return false
     }
 
-    private func clearLocalSession() {
+    private func clearLocalSession(keepingAssertion: Bool = false) {
         let endedID = sessionID
         safety.endSession()
         sessionID = nil
@@ -466,7 +469,7 @@ final class KeepAwakeModel {
             ProcessInfo.processInfo.endActivity(renewalActivity)
             self.renewalActivity = nil
         }
-        assertion.release()
+        if !keepingAssertion { assertion.release() }
         session = nil
         sessionName = nil
         sessionOrigin = .manual

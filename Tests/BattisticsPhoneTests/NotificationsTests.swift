@@ -44,6 +44,24 @@ final class NotificationsTests: XCTestCase {
     }
 
     @MainActor
+    func testAChangeFollowsARunningAccessoryCheckAndASecondChangeIsRefused() async throws {
+        let store = MacStore.shared
+        let mac = try XCTUnwrap(store.macs.first { store.readings[$0.id]?.status?.session != nil })
+        async let check = store.inspect(mac)
+        try await Task.sleep(for: .milliseconds(300))
+        async let first = store.stop(mac)
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(store.pending[mac.id], .stop)
+        let second = await store.sleepDisplay(mac)
+        XCTAssertNotNil(second)
+        let results = await (check, first)
+        XCTAssertNil(results.0)
+        XCTAssertNil(results.1)
+        XCTAssertNil(store.pending[mac.id])
+        XCTAssertNil(store.readings[mac.id]?.status?.session)
+    }
+
+    @MainActor
     func testExpiredAndCancelledRefreshesReportFailure() async {
         let expired = await MacStore.shared.refreshAll(until: .now.advanced(by: .seconds(-1)))
         XCTAssertEqual(expired, .failed)

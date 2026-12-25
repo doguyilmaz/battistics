@@ -308,12 +308,14 @@ public actor HistoryStore {
         }
     }
 
-    public func deleteAllHistory() {
-        guard ensureOpen() else { return }
-        run("DELETE FROM charge_samples")
-        run("DELETE FROM power_samples")
-        run("DELETE FROM power_hourly")
-        run("DELETE FROM health_snapshots")
+    /// All of it or none: a failure half way must not read as deleted.
+    public func deleteAllHistory() throws {
+        guard ensureOpen() else { throw HistoryError.cannotOpen(databaseURL.path) }
+        try withTransaction {
+            for table in ["charge_samples", "power_samples", "power_hourly", "health_snapshots"] {
+                try execute("DELETE FROM \(table)")
+            }
+        }
         run("VACUUM")
     }
 

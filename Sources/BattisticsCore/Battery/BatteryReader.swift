@@ -198,7 +198,9 @@ public enum BatteryReader {
         if let blob = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
             let list = IOPSCopyPowerSourcesList(blob)?.takeRetainedValue() as? [CFTypeRef] {
             for source in list {
-                if let description = IOPSGetPowerSourceDescription(blob, source)?.takeUnretainedValue() as? [String: Any] {
+                // A connected UPS is listed too and has no health verdict.
+                if let description = IOPSGetPowerSourceDescription(blob, source)?.takeUnretainedValue() as? [String: Any],
+                    description[kIOPSTypeKey] as? String == kIOPSInternalBatteryType {
                     health = description["BatteryHealth"] as? String
                 }
             }

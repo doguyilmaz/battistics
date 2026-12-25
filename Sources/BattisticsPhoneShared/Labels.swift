@@ -170,8 +170,12 @@ extension RemoteStatus.Battery {
     /// The flow, or the adapter rating while nothing flows.
     var powerText: String? { flowText ?? adapterWatts.map { "\($0) W" } }
 
+    /// In the unit this iPhone uses for temperatures.
     var temperatureText: String? {
-        temperatureC.map { $0.formatted(.number.precision(.fractionLength(0))) + " °C" }
+        temperatureC.map {
+            Measurement(value: $0, unit: UnitTemperature.celsius).formatted(.measurement(
+                width: .abbreviated, usage: .weather, numberFormatStyle: .number.precision(.fractionLength(0))))
+        }
     }
 
     /// "2 hr 10 min left" or "40 min to full", when macOS has an estimate.

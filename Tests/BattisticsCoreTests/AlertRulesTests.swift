@@ -56,6 +56,34 @@ struct AlertRulesTests {
         #expect(alerts == [.lowBattery(percent: 20)])
     }
 
+    @Test func lowBatteryDoesNotRepeatWhenTheGaugeStepsBackUpOnBattery() {
+        var state = AlertState()
+        let config = AlertConfig(lowBatteryThreshold: 20)
+        let readings = [20, 21, 20, 22, 20].map { percent in
+            AlertRules.evaluate(snapshot: snapshot(percent: percent), config: config, state: &state)
+        }
+        #expect(readings == [[.lowBattery(percent: 20)], [], [], [], []])
+
+        _ = AlertRules.evaluate(snapshot: snapshot(percent: 23), config: config, state: &state)
+        #expect(AlertRules.evaluate(snapshot: snapshot(percent: 20), config: config, state: &state)
+                == [.lowBattery(percent: 20)])
+    }
+
+    @Test func aLoweredThresholdAlertsAgain() {
+        var state = AlertState()
+        _ = AlertRules.evaluate(snapshot: snapshot(percent: 25), config: AlertConfig(lowBatteryThreshold: 25), state: &state)
+        let lowered = [22, 20, 19].map { percent in
+            AlertRules.evaluate(snapshot: snapshot(percent: percent), config: AlertConfig(lowBatteryThreshold: 20), state: &state)
+        }
+        #expect(lowered == [[], [.lowBattery(percent: 20)], []])
+
+        // Asleep while the charge passed the new threshold.
+        state = AlertState()
+        _ = AlertRules.evaluate(snapshot: snapshot(percent: 25), config: AlertConfig(lowBatteryThreshold: 25), state: &state)
+        #expect(AlertRules.evaluate(snapshot: snapshot(percent: 19), config: AlertConfig(lowBatteryThreshold: 20), state: &state)
+            == [.lowBattery(percent: 19)])
+    }
+
     @Test func savedStateKeepsAFullChargeFromAlertingAgainAfterRelaunch() throws {
         var state = AlertState()
         let config = AlertConfig()
@@ -164,35 +192,44 @@ struct AlertRulesTests {
     }
 
     @Test func healthDropDetection() {
+        let baseline = [Double](repeating: 90, count: 7)
         #expect(
-            AlertRules.healthDropAlert(baseline: [90, 90, 90], current: 85, enabled: true)
+            AlertRules.healthDropAlert(baseline: baseline, current: 85, enabled: true)
                 == .healthDropped(from: 90, to: 85))
-        #expect(AlertRules.healthDropAlert(baseline: [90, 90, 90], current: 89.8, enabled: true) == nil)
+        #expect(AlertRules.healthDropAlert(baseline: baseline, current: 89.8, enabled: true) == nil)
         #expect(AlertRules.healthDropAlert(baseline: [], current: 89, enabled: true) == nil)
-        #expect(AlertRules.healthDropAlert(baseline: [90, 90, 90], current: 80, enabled: false) == nil)
+        #expect(AlertRules.healthDropAlert(baseline: baseline, current: 80, enabled: false) == nil)
+    }
+
+    @Test func healthDropWaitsForAWeekOfReadings() {
+        // On the second day the baseline is only yesterday, which swings by
+        // more than the margin on its own.
+        #expect(AlertRules.healthDropAlert(baseline: [90], current: 85, enabled: true) == nil)
+        #expect(AlertRules.healthDropAlert(baseline: [Double](repeating: 90, count: 6), current: 85, enabled: true) == nil)
+        #expect(AlertRules.healthDropAlert(baseline: [Double](repeating: 90, count: 7), current: 85, enabled: true) != nil)
     }
 
     @Test func healthDropStaysSilentWhileTheGaugeRelearnsAboveDesign() {
         // A new pack settles 104 -> 101 as the gauge relearns Qmax. Both
         // readings clamp to 100, so this is not a decline and must not alert.
-        #expect(AlertRules.healthDropAlert(baseline: [104], current: 101, enabled: true) == nil)
+        #expect(AlertRules.healthDropAlert(baseline: [Double](repeating: 104, count: 7), current: 101, enabled: true) == nil)
         // Crossing below 100 reports the clamped figure, never a fictional 104.
         #expect(
-            AlertRules.healthDropAlert(baseline: [102, 103, 102], current: 96, enabled: true)
+            AlertRules.healthDropAlert(baseline: [102, 103, 102, 103, 102, 102, 103], current: 96, enabled: true)
                 == .healthDropped(from: 100, to: 96))
     }
 
     @Test func healthDropIgnoresTheDailyGaugeSwing() {
-        // Five real consecutive days off an M-series Mac. Day-over-day this
-        // fired three spurious "health declined" notifications.
-        let observed = [89.37, 87.97, 87.11, 86.12]
+        // Daily readings off an M-series Mac, repeated to fill a week.
+        // Day-over-day these fired three spurious "health declined" alerts.
+        let observed = [89.37, 87.97, 87.11, 86.12, 89.37, 87.97, 87.11, 86.12]
         #expect(AlertRules.healthDropAlert(baseline: observed, current: 89.73, enabled: true) == nil)
         // A low day inside the normal swing is still noise, not decline.
         #expect(AlertRules.healthDropAlert(baseline: observed, current: 85.5, enabled: true) == nil)
     }
 
     @Test func healthDropAlertsOnceUntilItDropsFurther() {
-        let baseline = [90.0, 90, 90]
+        let baseline = [Double](repeating: 90, count: 7)
         #expect(AlertRules.healthDropAlert(baseline: baseline, current: 85, enabled: true, lastAlerted: 85) == nil)
         #expect(AlertRules.healthDropAlert(baseline: baseline, current: 85.4, enabled: true, lastAlerted: 85) == nil)
         #expect(AlertRules.healthDropAlert(baseline: baseline, current: 83, enabled: true, lastAlerted: 85)
@@ -200,7 +237,7 @@ struct AlertRulesTests {
     }
 
     @Test func healthDropFiresOnADeclineBeyondTheSwing() {
-        let observed = [89.37, 87.97, 87.11, 86.12]
+        let observed = [89.37, 87.97, 87.11, 86.12, 89.37, 87.97, 87.11, 86.12]
         let alert = AlertRules.healthDropAlert(baseline: observed, current: 83.5, enabled: true)
         guard case .healthDropped(let from, let to) = alert else {
             Issue.record("Expected healthDropped, got \(String(describing: alert))")

@@ -35,6 +35,20 @@ enum MenuBarIconRenderer {
     private static let font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium)
 
     static func image(snapshot: BatterySnapshot?, config: MenuBarConfig) -> NSImage {
+        let image = draw(snapshot: snapshot, config: config)
+        // VoiceOver reads the status item from its image; MenuBarExtra drops
+        // a SwiftUI accessibility label.
+        let battery = snapshot.flatMap { $0.batteryInstalled ? $0 : nil }
+        image.accessibilityDescription = [
+            "Battistics",
+            battery.map { Formatting.percent(Double($0.percent)) },
+            battery?.isCharging == true ? String(localized: "Charging") : nil,
+            config.keepAwakeIcon ? String(localized: "Keep Awake") : nil,
+        ].compactMap(\.self).joined(separator: ", ")
+        return image
+    }
+
+    private static func draw(snapshot: BatterySnapshot?, config: MenuBarConfig) -> NSImage {
         // No battery (desktop Macs, read failure): neutral empty template
         // glyph, never a red zero.
         guard let snapshot, snapshot.batteryInstalled else {

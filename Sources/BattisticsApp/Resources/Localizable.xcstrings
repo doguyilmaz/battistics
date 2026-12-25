@@ -1135,13 +1135,19 @@
         }
       }
     },
-    "Battery is at %@. Connect power if the Mac must keep running.": {
+    "Battery is at %lld percent. Connect power if the Mac must keep running.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery is at %lld percent. Connect power if the Mac must keep running."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pil %@ seviyesinde. Mac’in çalışmaya devam etmesi gerekiyorsa güce bağla."
+            "value": "Pil yüzde %lld seviyesinde. Mac’in çalışmaya devam etmesi gerekiyorsa güce bağla."
           }
         }
       }
@@ -2408,6 +2414,23 @@
         }
       }
     },
+    "Delete failed: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete failed: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silme başarısız: %@"
+          }
+        }
+      }
+    },
     "Delete History…": {
       "localizations": {
         "tr": {
@@ -3237,13 +3260,19 @@
         }
       }
     },
-    "History reveals charge, power, and temperature trends as readings accumulate. Manage recording and CSV export in Data. Your history stays on this Mac.": {
+    "History reveals charge, power, and temperature trends as readings accumulate. Manage recording and CSV export in Data. Your history stays on this Mac; iPhone sharing, when on, sends only the last 24 hours of charge.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History reveals charge, power, and temperature trends as readings accumulate. Manage recording and CSV export in Data. Your history stays on this Mac; iPhone sharing, when on, sends only the last 24 hours of charge."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ölçümler biriktikçe Geçmiş, şarj, güç ve sıcaklık eğilimlerini gösterir. Kayıt ve CSV dışa aktarma seçeneklerini Veri bölümünden yönetin. Geçmişiniz bu Mac’te kalır."
+            "value": "Ölçümler biriktikçe Geçmiş, şarj, güç ve sıcaklık eğilimlerini gösterir. Kayıt ve CSV dışa aktarma seçeneklerini Veri bölümünden yönetin. Geçmişiniz bu Mac’te kalır; iPhone paylaşımı açıksa yalnızca son 24 saatin şarjı gönderilir."
           }
         }
       }
@@ -3681,6 +3710,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sorunuzu 600 karakterin altında tutun."
+          }
+        }
+      }
+    },
+    "macOS no longer has the helper registered, so changes ask for a password. Repair registers it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS no longer has the helper registered, so changes ask for a password. Repair registers it again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS'te yardımcı bileşenin kaydı kalmamış, bu yüzden değişiklikler parola soruyor. Onar, yeniden kaydeder."
           }
         }
       }
@@ -6657,6 +6703,23 @@
         }
       }
     },
+    "The request reached the Mac too late. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The request reached the Mac too late. Try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstek Mac’e çok geç ulaştı. Tekrar dene."
+          }
+        }
+      }
+    },
     "The system sleep setting changed elsewhere. Your current setting was kept.": {
       "extractionState": "manual",
       "localizations": {
@@ -6808,6 +6871,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu Mac kapağı kapalıyken bile uyumaz ve yeniden başlattıktan sonra da böyle kalır."
+          }
+        }
+      }
+    },
+    "This change may already have been applied. Check the Mac before trying again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This change may already have been applied. Check the Mac before trying again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu değişiklik uygulanmış olabilir. Yeniden denemeden önce Mac’i kontrol edin."
           }
         }
       }
@@ -7489,19 +7569,19 @@
         }
       }
     },
-    "Yes, with Battistics Remote on an iPhone that uses the same Apple Account. In Battistics › iPhone, turn on Show this Mac in Battistics Remote; the Mac appears in the app by itself. The phone shows battery and time left, connection, lid, heat, accessory batteries and the busiest apps, and can start Keep Awake for a set time or until turned off, or stop it. Everything goes through your private iCloud, encrypted; nothing is opened on this Mac. With no Wi‑Fi, set Wi‑Fi › Ask to join hotspots to Automatic so the Mac uses your iPhone’s hotspot.": {
+    "Yes, with Battistics Remote on an iPhone that uses the same Apple Account. In Battistics › iPhone, turn on Show this Mac in Battistics Remote; the Mac appears in the app by itself. The phone shows battery and time left, connection, lid, heat, accessory batteries and the busiest apps, and can start Keep Awake for a set time or until turned off, or stop it. Sharing uses your private iCloud and, when the iPhone is nearby, encrypted Bluetooth or local network connections. It includes the last 24 hours of charge. With no Wi‑Fi, set Wi‑Fi › Ask to join hotspots to Automatic so the Mac uses your iPhone’s hotspot.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yes, with Battistics Remote on an iPhone that uses the same Apple Account. In Battistics › iPhone, turn on Show this Mac in Battistics Remote; the Mac appears in the app by itself. The phone shows battery and time left, connection, lid, heat, accessory batteries and the busiest apps, and can start Keep Awake for a set time or until turned off, or stop it. Everything goes through your private iCloud, encrypted; nothing is opened on this Mac. With no Wi‑Fi, set Wi‑Fi › Ask to join hotspots to Automatic so the Mac uses your iPhone’s hotspot."
+            "value": "Yes, with Battistics Remote on an iPhone that uses the same Apple Account. In Battistics › iPhone, turn on Show this Mac in Battistics Remote; the Mac appears in the app by itself. The phone shows battery and time left, connection, lid, heat, accessory batteries and the busiest apps, and can start Keep Awake for a set time or until turned off, or stop it. Sharing uses your private iCloud and, when the iPhone is nearby, encrypted Bluetooth or local network connections. It includes the last 24 hours of charge. With no Wi‑Fi, set Wi‑Fi › Ask to join hotspots to Automatic so the Mac uses your iPhone’s hotspot."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Evet, aynı Apple Hesabı’nı kullanan bir iPhone’daki Battistics Remote ile. Battistics › iPhone’da Bu Mac’i Battistics Remote’ta göster’i açın; Mac uygulamada kendiliğinden görünür. Telefon pili ve kalan süreyi, bağlantıyı, kapağı, ısıyı, aksesuar pillerini ve en çok enerji kullanan uygulamaları gösterir; Uyanık Tut’u belirli bir süre ya da kapatılana kadar başlatabilir veya durdurabilir. Her şey şifreli olarak özel iCloud’unuzdan geçer; bu Mac’te hiçbir şey dışarıya açılmaz. Wi‑Fi yoksa Wi‑Fi › Hotspot’lara katılmayı sor’u Otomatik yapın; Mac iPhone’unuzun hotspot’unu kullanır."
+            "value": "Evet, aynı Apple Hesabı’nı kullanan bir iPhone’daki Battistics Remote ile. Battistics › iPhone’da Bu Mac’i Battistics Remote’ta göster’i açın; Mac uygulamada kendiliğinden görünür. Telefon pili ve kalan süreyi, bağlantıyı, kapağı, ısıyı, aksesuar pillerini ve en çok enerji kullanan uygulamaları gösterir; Uyanık Tut’u belirli bir süre ya da kapatılana kadar başlatabilir veya durdurabilir. Paylaşım özel iCloud’unuzu, iPhone yakındayken de şifreli Bluetooth veya yerel ağ bağlantılarını kullanır. Son 24 saatin şarj geçmişi de paylaşılır. Wi‑Fi yoksa Wi‑Fi › Hotspot’lara katılmayı sor’u Otomatik yapın; Mac iPhone’unuzun hotspot’unu kullanır."
           }
         }
       }
@@ -8547,19 +8627,19 @@
         }
       }
     },
-    "Battery history stays on this Mac. Optional iPhone sharing uses private iCloud and encrypted nearby Bluetooth or local-network connections. Update checks use GitHub. No analytics or tracking.": {
+    "Battery history stays on this Mac. Optional iPhone sharing sends the last 24 hours of charge and uses private iCloud and encrypted nearby Bluetooth or local-network connections. Update checks use GitHub. No analytics or tracking.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Battery history stays on this Mac. Optional iPhone sharing uses private iCloud and encrypted nearby Bluetooth or local-network connections. Update checks use GitHub. No analytics or tracking."
+            "value": "Battery history stays on this Mac. Optional iPhone sharing sends the last 24 hours of charge and uses private iCloud and encrypted nearby Bluetooth or local-network connections. Update checks use GitHub. No analytics or tracking."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pil geçmişi bu Mac’te kalır. İsteğe bağlı iPhone paylaşımı, özel iCloud’u ve yakındaki şifreli Bluetooth veya yerel ağ bağlantılarını kullanır. Güncelleme denetimleri GitHub üzerinden yapılır. Analitik veya izleme yoktur."
+            "value": "Pil geçmişi bu Mac’te kalır. İsteğe bağlı iPhone paylaşımı son 24 saatin şarjını gönderir; özel iCloud’u ve yakındaki şifreli Bluetooth veya yerel ağ bağlantılarını kullanır. Güncelleme denetimleri GitHub üzerinden yapılır. Analitik veya izleme yoktur."
           }
         }
       }

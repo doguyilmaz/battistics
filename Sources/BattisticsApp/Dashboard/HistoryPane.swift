@@ -416,6 +416,9 @@ struct HistoryPane: View {
             let minValue = next.healthPoints.map(\.displayHealthPercent).min() ?? 80
             next.domain = max((minValue - 2).rounded(.down), 0)...100
         }
+        // A tab or range picked meanwhile has its own load, which can finish
+        // first; this one must not draw over it.
+        guard !Task.isCancelled else { return }
         chart = next
     }
 

@@ -91,7 +91,7 @@ Keep Awake ends when the command finishes, after 12 hours at most, or earlier if
 
 ## Privacy
 
-Battery history stays on your Mac. iPhone sharing is off by default. Your private iCloud database establishes trust for encrypted nearby connections. Turning sharing off closes those connections and revokes the shared credential. No developer relay, analytics or tracking.
+Battery history stays on your Mac. iPhone sharing is off by default. When on, it sends the Mac's current status and only the last 24 hours of that history. Your private iCloud database establishes trust for encrypted nearby connections. Turning sharing off closes those connections and revokes the shared credential. No developer relay, analytics or tracking.
 
 [Privacy policy](https://battistics.doguyilmaz.com/docs/privacy/) · [Nearby connection validation](docs/nearby-handoff.md) · [Device testing](docs/remote-device-validation.md)
 

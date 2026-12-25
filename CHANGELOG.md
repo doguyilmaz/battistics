@@ -9,6 +9,39 @@
   as unknown rather than assigned an estimated version.
 - Explain when nearby permission requests are waiting for Mac setup. Open
   App Settings is offered after a permission denial.
+- Sleep Mac from the iPhone no longer stays pending when the Mac cannot
+  deliver its answer. The request ends when the iPhone stops waiting or
+  the Mac sleeps, instead of blocking other commands and putting the Mac
+  to sleep later.
+- Switching the Keep Awake mode no longer leaves a moment in which the Mac
+  may go to sleep.
+- After an app update the power helper is registered again only once the
+  old one has stopped. If macOS loses its registration, Power says so and
+  offers Repair.
+- Battery health alerts wait for a week of daily readings, so a normal
+  swing in the first days no longer looks like a decline. A low battery
+  alert no longer repeats when the charge briefly reads a point higher.
+- Deleting the history removes everything or nothing and reports a
+  failure. Switching quickly between history charts no longer shows the
+  previous chart.
+- The low battery alert on iPhone and Apple Watch shows the percentage
+  again. It was missing when the Mac used Turkish region settings.
+- A closed-lid session that cannot turn sleep back on when it ends keeps
+  trying. A damaged session record is cleared and sleep turned back on,
+  instead of blocking every new closed-lid session. The power helper updates with this version.
+- iPhone sharing works again after its command record on the Mac is
+  damaged.
+- The Mac's model name comes from macOS, so newer Macs show their full
+  name on the iPhone.
+- VoiceOver reads the menu bar item and the menu bar icon styles.
+- Help, the tour and the privacy page say exactly what iPhone sharing
+  sends.
+- On the iPhone: temperatures follow the phone's unit, the widget
+  countdown stops when the session ends, a Shortcut stops when its Mac
+  command fails, battery health stays empty when the Mac cannot read it,
+  and Keep Awake can be changed during an accessory check. The Personal
+  Hotspot is named only when one saved iPhone network matches.
+- Update Sparkle to 2.11.1.
 
 ## 1.6.0
 

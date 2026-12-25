@@ -100,6 +100,11 @@ public enum AlertRules {
         }
 
         if config.lowBatteryEnabled, !snapshot.externalConnected {
+            // An alert sent for a higher threshold does not count for the one set now.
+            if let last = state.lastDropNotifiedPercent, last > config.lowBatteryThreshold {
+                state.lowBatteryFired = false
+                state.lastDropNotifiedPercent = nil
+            }
             if snapshot.percent <= config.lowBatteryThreshold {
                 if !state.lowBatteryFired {
                     state.lowBatteryFired = true
@@ -111,7 +116,8 @@ public enum AlertRules {
                     state.lastDropNotifiedPercent = snapshot.percent
                     alerts.append(.significantDrop(percent: snapshot.percent))
                 }
-            } else {
+            } else if snapshot.percent > config.lowBatteryThreshold + 2 {
+                // The gauge can step back up a point on battery without charging.
                 state.lowBatteryFired = false
                 state.lastDropNotifiedPercent = nil
             }
@@ -174,11 +180,16 @@ public enum AlertRules {
     /// mean something; day-over-day comparison made it noise.
     public static let healthDeclineMargin = 3.0
 
+    /// Fewer recorded days than this leave the median at the mercy of one
+    /// odd reading; with a single day it would be yesterday's value.
+    public static let healthBaselineMinimumDays = 7
+
     /// `lastAlerted` is the health of the previous alert: the baseline median
     /// lags a real drop by weeks, so the same drop must not alert every day.
     public static func healthDropAlert(baseline: [Double], current: Double, enabled: Bool,
                                        lastAlerted: Double? = nil) -> BatteryAlert? {
-        guard enabled, let rawBaseline = BatteryHealth.median(baseline) else { return nil }
+        guard enabled, baseline.count >= healthBaselineMinimumDays,
+            let rawBaseline = BatteryHealth.median(baseline) else { return nil }
         let from = BatteryHealth.display(rawBaseline)
         let to = BatteryHealth.display(current)
         guard to < from - healthDeclineMargin, lastAlerted.map({ to < $0 }) ?? true else { return nil }

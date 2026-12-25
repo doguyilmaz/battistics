@@ -87,15 +87,14 @@ struct MacProvider: AppIntentTimelineProvider {
         let now = Date.now
         let snapshot = configuration.snapshot
         let prefs = WidgetPreferences.load()
-        var entries = [MacEntry(date: now, snapshot: snapshot?.asOf(now), prefs: prefs)]
-        // A Mac that stops writing never triggers a reload, so the offline
-        // state is scheduled ahead at the moment the app would show it.
-        if let snapshot, snapshot.reachable, let stale = snapshot.status?.unheardDate, stale > now {
-            entries.append(MacEntry(date: stale, snapshot: snapshot.asOf(stale), prefs: prefs))
+        // Neither a Mac that stops writing nor a session that ends triggers a
+        // reload, and iOS may run a requested one late, so both are drawn ahead.
+        let deadline = snapshot?.status?.session?.deadline.flatMap { $0 > now ? $0 : nil }
+        let stale = snapshot.flatMap { $0.reachable ? $0.status?.unheardDate : nil }.flatMap { $0 > now ? $0 : nil }
+        let entries = ([now] + [deadline, stale].compactMap(\.self).sorted()).map {
+            MacEntry(date: $0, snapshot: snapshot?.asOf($0), prefs: prefs)
         }
-        // Ending sessions change the view without new data; refresh at the deadline.
-        let deadline = snapshot?.status?.session?.deadline
-        let next = deadline.flatMap { $0 > now ? $0 : nil } ?? now.addingTimeInterval(15 * 60)
+        let next = deadline ?? now.addingTimeInterval(15 * 60)
         return Timeline(entries: entries, policy: .after(next))
     }
 }
@@ -152,11 +151,11 @@ struct AllMacsProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<AllMacsEntry>) -> Void) {
         let now = Date.now
         let snapshots = SharedSnapshot.loadAll()
-        // Each Mac that stops writing turns offline at its own moment.
+        // Each Mac turns offline, and each session ends, at its own moment.
         let offline = snapshots.compactMap { $0.reachable ? $0.status?.unheardDate : nil }.filter { $0 > now }
-        let entries = ([now] + offline.sorted()).map { AllMacsEntry(date: $0, snapshots: snapshots) }
-        let deadline = snapshots.compactMap { $0.status?.session?.deadline }.filter { $0 > now }.min()
-        completion(Timeline(entries: entries, policy: .after(deadline ?? now.addingTimeInterval(15 * 60))))
+        let deadlines = snapshots.compactMap { $0.status?.session?.deadline }.filter { $0 > now }.sorted()
+        let entries = ([now] + (offline + deadlines).sorted()).map { AllMacsEntry(date: $0, snapshots: snapshots) }
+        completion(Timeline(entries: entries, policy: .after(deadlines.first ?? now.addingTimeInterval(15 * 60))))
     }
 }
 

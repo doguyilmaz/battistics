@@ -158,6 +158,8 @@ enum Prefs {
     static let remotePostedEvents = "remotePostedEvents"
     static let remoteAlertOutbox = "remoteAlertOutbox"
     static let helperRegisteredVersion = "helperRegisteredVersion"
+    /// Set while the helper is unregistered and not yet registered again.
+    static let helperReplacementUnfinished = "helperReplacementUnfinished"
     static let readBluetoothBatteries = "readBluetoothBatteries"
 
     static let showPowerFlow = "showPowerFlow"

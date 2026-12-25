@@ -243,6 +243,30 @@ struct HistoryStoreTests {
         #expect(!after.contains("\ncharge,"))
     }
 
+    @Test func deletingHistoryRemovesEverythingOrNothing() async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("battistics-delete-tests-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = HistoryStore(directory: directory)
+        try await store.importCSV("""
+            charge,1700000000,88,0,0
+            power,1700000000,7.5,,,
+            hourly,1699999200,7,9,
+            health,2023-11-14,1700000000,91,5500,,6075,120
+            """)
+        let before = await store.exportCSV()
+        // The last table fails, after the others have been emptied.
+        try executeSQLite(
+            "CREATE TRIGGER fail_delete BEFORE DELETE ON health_snapshots BEGIN SELECT RAISE(ABORT, 'injected failure'); END",
+            directory: directory)
+        await #expect(throws: HistoryError.self) { try await store.deleteAllHistory() }
+        #expect(await store.exportCSV() == before)
+
+        try executeSQLite("DROP TRIGGER fail_delete", directory: directory)
+        try await store.deleteAllHistory()
+        #expect(await store.exportCSV() == CSVPort.header + "\n")
+    }
+
     private func executeSQLite(_ sql: String, directory: URL) throws {
         var database: OpaquePointer?
         let result = sqlite3_open(directory.appendingPathComponent("history.sqlite").path, &database)

@@ -57,9 +57,13 @@ struct HistorySettings: View {
         ) {
             Button("Delete Everything", role: .destructive) {
                 Task {
-                    await model.deleteHistory()
+                    do {
+                        try await model.deleteHistory()
+                        statusMessage = String(localized: "History deleted.")
+                    } catch {
+                        statusMessage = String(localized: "Delete failed: \(error.localizedDescription)")
+                    }
                     await refreshSize()
-                    statusMessage = String(localized: "History deleted.")
                 }
             }
         } message: {

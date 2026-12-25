@@ -64,8 +64,7 @@ final class RemoteAccessModel {
     @ObservationIgnored private var lastCommand: RemoteStatus.CommandResult?
     @ObservationIgnored private var lastCommandAt: Date?
     /// A phone asked the Mac to sleep; it does once the answer is out.
-    @ObservationIgnored private var sleepRequested = false
-    @ObservationIgnored private var sleepCommandID: String?
+    @ObservationIgnored private var pendingSleep: RemotePendingSleep?
     /// Published as the Mac's last word before sleeping.
     @ObservationIgnored private var sleptAt: Date?
     @ObservationIgnored private var sleepWatcher: SleepWatcher?
@@ -203,6 +202,12 @@ final class RemoteAccessModel {
                 lastCommand = answer.lastCommand
                 try await publish(force: true, quick: request.operation != .setLowPower)
                 handled = true
+                // The phone has its answer. A slow request below could outlast
+                // the time a sleep stays valid.
+                if await sleepIfRequested(by: request.id) {
+                    problem = nil
+                    return
+                }
             }
             // Alerts only need to live long enough to be pushed.
             let expired = postedEvents.filter { -$0.value.timeIntervalSinceNow > 10 * 60 }.keys
@@ -228,11 +233,16 @@ final class RemoteAccessModel {
             retryAt = .now.addingTimeInterval(seconds)
         }
         problem = failure.map(Self.describe)
-        if sleepRequested, let id = sleepCommandID, lastStatus?.lastCommand?.id == id {
-            sleepRequested = false
-            sleepCommandID = nil
-            try? await SystemSleep.now()
-        }
+        if let answered = lastStatus?.lastCommand?.id { await sleepIfRequested(by: answered) }
+    }
+
+    @discardableResult
+    private func sleepIfRequested(by commandID: String) async -> Bool {
+        guard let pendingSleep, pendingSleep.commandID == commandID else { return false }
+        self.pendingSleep = nil
+        guard pendingSleep.isCurrent() else { return false }
+        try? await SystemSleep.now()
+        return true
     }
 
     private func startNearby() {
@@ -263,10 +273,7 @@ final class RemoteAccessModel {
                     guard let self else { throw NearbyError.unavailable }
                     return try await self.executeCommand(request)
                 }, delivered: { [weak self] id in
-                    guard let self, self.sleepRequested, self.sleepCommandID == id else { return }
-                    self.sleepRequested = false
-                    self.sleepCommandID = nil
-                    try? await SystemSleep.now()
+                    await self?.sleepIfRequested(by: id)
                 })
                 let name = RemoteCloud.nearbyCredentialRecordName(for: self.macID, discoveryID: credential.discoveryID)
                 var names = Set(UserDefaults.standard.stringArray(forKey: "remoteNearbyRecords") ?? [])
@@ -291,8 +298,7 @@ final class RemoteAccessModel {
         for item in commandWork.values { item.work.cancel() }
         commandWork = [:]
         activeCommandID = nil
-        sleepRequested = false
-        sleepCommandID = nil
+        pendingSleep = nil
         nearbySetup?.cancel()
         nearby.stop()
         nearbyRegistered = false
@@ -347,7 +353,7 @@ final class RemoteAccessModel {
             guard existing.request.isSameCommand(as: request) else { throw NearbyError.commandCollision }
             return try await existing.work.value
         }
-        let mayExecute = activeCommandID == nil && !sleepRequested
+        let mayExecute = activeCommandID == nil && pendingSleep?.isCurrent() != true
         if mayExecute { activeCommandID = request.id }
         let work = Task<RemoteStatus, Error> { [weak self] in
             guard let self else { throw NearbyError.unavailable }
@@ -371,7 +377,6 @@ final class RemoteAccessModel {
                 guard self.commandIsCurrent(generation) else { throw NearbyError.unavailable }
                 result = .init(id: request.id, failure: mayExecute ? await self.handle(request, generation: generation) : .init(.busy))
                 guard self.commandIsCurrent(generation) else { throw NearbyError.unavailable }
-                if request.operation == .sleep, result.failure == nil { self.sleepCommandID = request.id }
                 try await self.commandJournal.complete(result, accountID: accountID)
             }
             guard self.commandIsCurrent(generation) else { throw NearbyError.unavailable }
@@ -398,6 +403,7 @@ final class RemoteAccessModel {
     /// ends here, whether or not phones are told, and a sharing Mac says so
     /// in the last status the phone will see until wake.
     private func goingToSleep() async {
+        pendingSleep = nil
         awake.endForSleep()
         // macOS waits 8 seconds at most, and the save and push still follow.
         let deadline = Date.now.addingTimeInterval(2)
@@ -408,6 +414,7 @@ final class RemoteAccessModel {
     }
 
     private func woke() {
+        pendingSleep = nil
         guard sleptAt != nil else { return }
         sleptAt = nil
         publishSoon(force: true)
@@ -415,8 +422,12 @@ final class RemoteAccessModel {
 
     /// Ends Keep Awake and waits for a closed-lid session to give back
     /// macOS's sleep setting, so the answer says whether the Mac can sleep.
-    private func prepareToSleep(generation: Int) async -> RemoteFailure? {
+    private func prepareToSleep(_ request: RemoteRequest, generation: Int) async -> RemoteFailure? {
         guard commandIsCurrent(generation) else { return .init(.unavailable) }
+        let sleep = RemotePendingSleep(commandID: request.id, sentAt: request.sentAt)
+        let tooLate = RemoteFailure(.startFailed, String(localized: "The request reached the Mac too late. Try again."))
+        // Keep Awake must not end for a sleep that will not follow.
+        guard sleep.isCurrent() else { return tooLate }
         if awake.isActive || awake.isChanging { awake.stop(reason: .phone) }
         let deadline = Date.now.addingTimeInterval(10)
         while awake.isChanging, Date.now < deadline, commandIsCurrent(generation) {
@@ -428,7 +439,8 @@ final class RemoteAccessModel {
         if awake.isChanging || sleepDisabled {
             return .init(.startFailed, String(localized: "Sleep is turned off on this Mac. Choose Allow Sleep in Battistics › Power."))
         }
-        sleepRequested = true
+        guard sleep.isCurrent() else { return tooLate }
+        pendingSleep = sleep
         return nil
     }
 
@@ -663,7 +675,7 @@ final class RemoteAccessModel {
         case .extend:
             return extend(request)
         case .sleep:
-            return await prepareToSleep(generation: generation)
+            return await prepareToSleep(request, generation: generation)
         case .unknown:
             return .init(.invalidRequest)
         }
@@ -822,7 +834,7 @@ final class RemoteAccessModel {
                 isCharging: snapshot.isCharging,
                 onAdapter: snapshot.externalConnected,
                 minutesRemaining: snapshot.timeRemainingMin,
-                healthPercent: Int(snapshot.displayHealthPercent.rounded()),
+                healthPercent: snapshot.hasHealthReading ? Int(snapshot.displayHealthPercent.rounded()) : nil,
                 lowPowerMode: lowPower,
                 watts: roundedWatts,
                 adapterWatts: snapshot.adapter?.watts,
@@ -879,30 +891,19 @@ final class RemoteAccessModel {
         return "macOS \(version.majorVersion).\(version.minorVersion)\(version.patchVersion > 0 ? ".\(version.patchVersion)" : "")"
     }()
 
-    private static let hardwareModel = macHardwareModel()
-
-    private static func macHardwareModel() -> String? {
-        let raw = IssueReporter.hardwareModel
-        guard raw != "unknown" else { return nil }
-        let friendly: String? = switch raw {
-        case "Mac14,9", "Mac14,5": "MacBook Pro 14\""
-        case "Mac14,10", "Mac14,6": "MacBook Pro 16\""
-        case "Mac14,7": "MacBook Pro 13\""
-        case "Mac14,2": "MacBook Air 13\""
-        case "Mac14,15": "MacBook Air 15\""
-        case "Mac15,3", "Mac15,6", "Mac15,8", "Mac15,10": "MacBook Pro 14\""
-        case "Mac15,7", "Mac15,9", "Mac15,11": "MacBook Pro 16\""
-        case "Mac15,12": "MacBook Air 13\""
-        case "Mac15,13": "MacBook Air 15\""
-        case "Mac16,1", "Mac16,6", "Mac16,8": "MacBook Pro 14\""
-        case "Mac16,5", "Mac16,7": "MacBook Pro 16\""
-        default: raw.hasPrefix("MacBook") ? raw : nil
+    /// "MacBook Pro (14-inch, 2023)", as macOS names this hardware.
+    private static let hardwareModel: String? = {
+        let product = IORegistryEntryFromPath(kIOMainPortDefault, "IODeviceTree:/product")
+        defer { if product != IO_OBJECT_NULL { IOObjectRelease(product) } }
+        if product != IO_OBJECT_NULL,
+           let data = IORegistryEntryCreateCFProperty(product, "product-name" as CFString, kCFAllocatorDefault, 0)?
+            .takeRetainedValue() as? Data {
+            let name = String(decoding: data.prefix { $0 != 0 }, as: UTF8.self)
+            if !name.isEmpty { return name }
         }
-        if let friendly, friendly != raw {
-            return "\(friendly) (\(raw))"
-        }
-        return raw
-    }
+        let identifier = IssueReporter.hardwareModel
+        return identifier == "unknown" ? nil : identifier
+    }()
 }
 
 private extension RemoteAccessModel {

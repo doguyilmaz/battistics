@@ -33,6 +33,8 @@ struct RemoteHarness {
                 return (0..<48).map { .init(at: now.addingTimeInterval(Double($0 - 47) * 1800), percent: 50) }
             })
         precondition(!remote.isAvailable)
+        let lowBattery = try require(RemoteAlert.batteryLow(percent: 17).pushText)
+        precondition(lowBattery.body.contains("17") && !lowBattery.body.contains("%"), "iOS drops a percent sign from a push")
         try await render(RemotePane().environment(remote).environment(network), name: "remote-pane")
         try await render(Form {
             Section("iPhone App Versions") {

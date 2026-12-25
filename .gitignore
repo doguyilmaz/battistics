@@ -21,3 +21,5 @@ xcuserdata/
 *.zip
 
 .cloudflare/
+.asc/
+.vscode/

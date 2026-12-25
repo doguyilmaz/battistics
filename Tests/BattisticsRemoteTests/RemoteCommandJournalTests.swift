@@ -38,8 +38,8 @@ struct RemoteCommandJournalTests {
             Issue.record("Returning to account A would execute the change twice"); return
         }
         #expect(result.failure == nil)
-        #expect(try await journal.nextRevision() == 1)
-        #expect(try await RemoteCommandJournal(url: url).nextRevision() == 2)
+        let revision = try await journal.nextRevision()
+        #expect(try await RemoteCommandJournal(url: url).nextRevision() > revision)
     }
 
     @Test func aLostReplyReturnsTheSavedResultAfterRelaunch() async throws {
@@ -89,9 +89,30 @@ struct RemoteCommandJournalTests {
         let url = Self.path()
         defer { try? FileManager.default.removeItem(at: url) }
         let first = RemoteCommandJournal(url: url)
-        #expect(try await first.nextRevision() == 1)
-        #expect(try await first.nextRevision() == 2)
-        #expect(try await RemoteCommandJournal(url: url).nextRevision() == 3)
+        let now = Date(timeIntervalSince1970: 1_000)
+        #expect(try await first.nextRevision(at: now) == 1_000)
+        #expect(try await first.nextRevision(at: now) == 1_001)
+        // A clock set back must not make the next status look old.
+        let relaunched = RemoteCommandJournal(url: url)
+        #expect(try await relaunched.nextRevision(at: now.addingTimeInterval(-500)) == 1_002)
+        #expect(try await relaunched.nextRevision(at: now.addingTimeInterval(60)) == 1_060)
+    }
+
+    @Test(arguments: ["", "{", "[]", String(repeating: " ", count: 1024 * 1024 + 1)])
+    func anUnreadableFileIsReplacedAndStillOutranksEarlierRevisions(contents: String) async throws {
+        let url = Self.path()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let now = Date()
+        let before = try await RemoteCommandJournal(url: url).nextRevision(at: now)
+        try Data(contents.utf8).write(to: url)
+
+        let journal = RemoteCommandJournal(url: url)
+        #expect(try await journal.nextRevision(at: now.addingTimeInterval(5)) > before)
+        let request = RemoteRequest(operation: .stop)
+        guard case .execute = try await journal.claim(request) else { Issue.record("Not admitted"); return }
+        guard case .uncertain = try await RemoteCommandJournal(url: url).claim(request) else {
+            Issue.record("The replaced file does not persist admissions"); return
+        }
     }
 
     @Test func failedPersistenceDoesNotAdmitOrConsumeACommand() async throws {
