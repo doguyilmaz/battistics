@@ -1135,13 +1135,19 @@
         }
       }
     },
-    "Battery is at %@. Connect power if the Mac must keep running.": {
+    "Battery is at %lld percent. Connect power if the Mac must keep running.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery is at %lld percent. Connect power if the Mac must keep running."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pil %@ seviyesinde. Mac’in çalışmaya devam etmesi gerekiyorsa güce bağla."
+            "value": "Pil yüzde %lld seviyesinde. Mac’in çalışmaya devam etmesi gerekiyorsa güce bağla."
           }
         }
       }

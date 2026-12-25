@@ -4,13 +4,15 @@ import Foundation
 
 extension RemoteAlert {
     /// What the phone shows straight from the push, in this Mac's language.
+    /// A percent sign does not survive the push: iOS showed "%17", as Turkey
+    /// writes it, as nothing at all. Spell it out.
     var pushText: (title: String, body: String)? {
         switch self {
         case .sessionEnded(let reason):
             (String(localized: "Keep Awake ended"), reason.map(Self.text) ?? String(localized: "The Mac can sleep again."))
         case .batteryLow(let percent):
             (String(localized: "Mac battery low"),
-             String(localized: "Battery is at \(Formatting.percent(Double(percent))). Connect power if the Mac must keep running."))
+             String(localized: "Battery is at \(percent) percent. Connect power if the Mac must keep running."))
         case .batteryRunsOut(let minutes):
             (String(localized: "Battery runs out first"),
              String(localized: "The battery lasts about \(Formatting.duration(minutes: minutes)), less than the Keep Awake session."))
