@@ -61,7 +61,7 @@ struct StartKeepAwakeIntent: LiveActivityIntent {
         guard let mac = MacStore.shared.remoteMac(id: target?.id) else { throw IntentFailure.notPaired }
         MacStore.shared.follow(mac)
         if let failure = await MacStore.shared.start(mac, mode: mode.mode, minutes: duration.rawValue) {
-            return .result(dialog: "\(failure)")
+            throw IntentFailure.failed(failure)
         }
         if duration == .untilOff { return .result(dialog: "\(mac.name) stays awake until you turn it off.") }
         return .result(dialog: "\(mac.name) stays awake for \(DurationLabel.long(minutes: duration.rawValue)).")
@@ -78,7 +78,7 @@ struct StopKeepAwakeIntent: LiveActivityIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let mac = MacStore.shared.remoteMac(id: target?.id) else { throw IntentFailure.notPaired }
-        if let failure = await MacStore.shared.stop(mac) { return .result(dialog: "\(failure)") }
+        if let failure = await MacStore.shared.stop(mac) { throw IntentFailure.failed(failure) }
         return .result(dialog: "Keep Awake is off on \(mac.name).")
     }
 }
@@ -105,7 +105,7 @@ struct AddKeepAwakeTimeIntent: LiveActivityIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let mac = MacStore.shared.remoteMac(id: target?.id) else { throw IntentFailure.notPaired }
         MacStore.shared.follow(mac)
-        if let failure = await MacStore.shared.extend(mac, minutes: time.rawValue) { return .result(dialog: "\(failure)") }
+        if let failure = await MacStore.shared.extend(mac, minutes: time.rawValue) { throw IntentFailure.failed(failure) }
         // The Mac caps a session at 12 hours from now, so the new end says what was added.
         if let deadline = MacStore.shared.reading(for: mac)?.status?.session?.deadline {
             return .result(dialog: "\(mac.name) now stays awake until \(deadline.formatted(date: .omitted, time: .shortened)).")
@@ -144,7 +144,7 @@ struct SetMacLowPowerIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let mac = MacStore.shared.remoteMac(id: target?.id) else { throw IntentFailure.notPaired }
-        if let failure = await MacStore.shared.setLowPower(mac, policy: setting.policy) { return .result(dialog: "\(failure)") }
+        if let failure = await MacStore.shared.setLowPower(mac, policy: setting.policy) { throw IntentFailure.failed(failure) }
         return .result(dialog: "Low Power Mode on \(mac.name): \(setting.policy.label).")
     }
 }
@@ -159,7 +159,7 @@ struct TurnOffMacDisplayIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let mac = MacStore.shared.remoteMac(id: target?.id) else { throw IntentFailure.notPaired }
-        if let failure = await MacStore.shared.sleepDisplay(mac) { return .result(dialog: "\(failure)") }
+        if let failure = await MacStore.shared.sleepDisplay(mac) { throw IntentFailure.failed(failure) }
         return .result(dialog: "The display of \(mac.name) is off.")
     }
 }
@@ -174,7 +174,7 @@ struct SleepMacIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let mac = MacStore.shared.remoteMac(id: target?.id) else { throw IntentFailure.notPaired }
-        if let failure = await MacStore.shared.sleep(mac) { return .result(dialog: "\(failure)") }
+        if let failure = await MacStore.shared.sleep(mac) { throw IntentFailure.failed(failure) }
         return .result(dialog: "\(mac.name) is going to sleep.")
     }
 }
@@ -247,13 +247,13 @@ struct MacBatteryLevelIntent: AppIntent {
 enum IntentFailure: Error, CustomLocalizedStringResourceConvertible {
     case notPaired
     case noReading(String)
-    case cloud(String)
+    case failed(String)
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
         case .notPaired: "Open Battistics Remote to connect to your Mac first."
         case .noReading(let name): "\(name) is not answering or has no battery."
-        case .cloud(let problem): "\(problem)"
+        case .failed(let problem): "\(problem)"
         }
     }
 }
@@ -263,7 +263,7 @@ extension MacStore {
     /// so Siri reports the failure instead.
     func refreshForIntent() async throws {
         await refreshAll()
-        if let problem { throw IntentFailure.cloud(problem) }
+        if let problem { throw IntentFailure.failed(problem) }
     }
 }
 
