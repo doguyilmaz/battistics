@@ -5,7 +5,7 @@ The product website is https://battistics.doguyilmaz.com. Cloudflare Worker
 
 ## Deploy the website
 
-From `site`, using the existing personal Cloudflare account:
+From `site`:
 
 Use Bun `1.4.4`, pinned in `site/package.json`. The Cloudflare Workers Builds
 trigger also sets `BUN_VERSION=1.4.4` so dependency installation uses the same
@@ -13,10 +13,10 @@ version. Update both pins together. The old build image's Bun `1.2.15` cannot
 read this repository's version-2 `bun.lock` format and fails before the build.
 
 ```sh
-rtk bun install --frozen-lockfile
-rtk bun run build
-rtk bunx wrangler deploy --dry-run
-rtk bunx wrangler deploy --keep-vars
+bun install --frozen-lockfile
+bun run build
+bunx wrangler deploy --dry-run
+bunx wrangler deploy --keep-vars
 ```
 
 `site/wrangler.jsonc` binds both the current domain and
@@ -43,11 +43,11 @@ These are zone rules managed with `cf`, separate from Worker deployments.
 Inspect the current entrypoint before changing them:
 
 ```sh
-rtk cf rulesets entrypoint get http_request_dynamic_redirect --zone doguyilmaz.com
+cf rulesets entrypoint get http_request_dynamic_redirect --zone doguyilmaz.com
 ```
 
 Match existing rules by `ref`. To update one, use
-`rtk cf rulesets rules update <rule-id> --ruleset-id <ruleset-id> --zone doguyilmaz.com`
+`cf rulesets rules update <rule-id> --ruleset-id <ruleset-id> --zone doguyilmaz.com`
 with its JSON object as `--body`, first with `--dry-run`. Create a rule only if
 its `ref` is missing. Preserve all unrelated rules in the zone; do not replace
 the whole entrypoint with this two-rule manifest.
@@ -58,17 +58,14 @@ describes automatic DNS and certificate management. The redirect follows its
 
 ## Support email
 
-`battistics@doguyilmaz.com` is an enabled Cloudflare Email Routing address,
-forwarding to the owner's existing verified personal Gmail destination. It was
-already configured at migration time; no duplicate rule or new mailbox is
-needed. The zone is enabled, synced and ready, with Cloudflare MX, SPF and DKIM
-records configured.
+`battistics@doguyilmaz.com` is a Cloudflare Email Routing address. The zone uses
+Cloudflare's MX, SPF and DKIM records. To inspect it:
 
 ```sh
-rtk cf email-routing settings get --zone doguyilmaz.com
-rtk cf email-routing rules list-account --zone doguyilmaz.com
-rtk cf email-routing addresses list
-rtk cf email-routing dns get --zone doguyilmaz.com
+cf email-routing settings get --zone doguyilmaz.com
+cf email-routing rules list-account --zone doguyilmaz.com
+cf email-routing addresses list
+cf email-routing dns get --zone doguyilmaz.com
 ```
 
 Routing forwards incoming mail; it does not configure sending as this address.

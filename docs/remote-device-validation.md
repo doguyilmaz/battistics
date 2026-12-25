@@ -1,10 +1,10 @@
 # Physical remote-delivery and energy validation
 
-The short iPhone 17 transport trial in [nearby-handoff.md](nearby-handoff.md#validation) passed. It used synthetic status and an ephemeral key, so it does not establish Production CloudKit provisioning, the complete background Live Activity path or sustained energy use. A CloudKit trial requires a verified same-account pair; USB trust and the diagnostic fixture do not establish that requirement.
+Simulators cannot show background delivery, Bluetooth range or energy use. This procedure checks them on a physical iPhone and a Mac signed in to the same Apple Account.
 
 ## Prerequisites
 
-- An iPhone and Mac signed in to the **same Apple Account**, with iCloud available to both apps. Signing into or switching accounts is an owner action, not a test-automation step.
+- An iPhone and Mac signed in to the **same Apple Account**, with iCloud available to both apps.
 - Both installed builds point to the **same CloudKit environment**. A Development trial is useful but does not establish Production schema/signing/push health. A Production trial needs correctly provisioned builds with Production CloudKit and APNs entitlements; merely selecting Release is insufficient.
 - Record the commit, app versions/builds, OS versions, environment, permission states, Background App Refresh, Low Power Mode and network/radio conditions. Keep the Mac's network configuration unchanged.
 - Enable sharing on the Mac, establish a fresh real reading on the iPhone, and start a timed **display-may-sleep** Keep Awake session long enough for the trial. Avoid closed-lid/helper changes during this delivery test. Verify that a Live Activity already exists before locking. Do not force-quit either app.
@@ -14,7 +14,7 @@ The opt-in trace records `cloudPublished`, `cloudReceived`, `nearbyReceived`, `a
 
 ## CloudKit → Live Activity, 60–120 minutes
 
-1. On the **phone only**, disable Bluetooth and Local Network access for Battistics Remote in app settings. Leave its internet connection, notifications and Live Activities enabled. Open Remote once, confirm an iCloud reading and the session's Live Activity, then return to the Lock Screen. On this iPhone 17, use Wi-Fi or the existing Hotspot; there is no cellular connection.
+1. On the **phone only**, disable Bluetooth and Local Network access for Battistics Remote in app settings. Leave its internet connection, notifications and Live Activities enabled. Open Remote once, confirm an iCloud reading and the session's Live Activity, then return to the Lock Screen.
 2. Record the UTC start. Leave the app backgrounded for 60–120 minutes. Do not pull to refresh, run foreground automation or force a background task to simulate natural silent-push delivery.
 3. Confirm that the Mac continues publishing and collect the corresponding trace milestones. At predefined checkpoints, inspect the Lock Screen without opening the app; record a photo/video and the displayed last-update time. A countdown advancing by itself does **not** prove new data arrived.
 4. At the end, record the UTC cutoff **before** opening Remote. Export logs and correlate the same Mac hash, revision and sample time. Count only receipts and ActivityKit submissions before the cutoff. Reopening the app and then seeing current data is a foreground-recovery result.
@@ -37,6 +37,6 @@ Record start/end charge, elapsed time, thermal conditions and iOS Settings › B
 
 ## Record the outcome
 
-Keep a run record with setup, timestamped evidence, callback gaps, visible ActivityKit behavior, permission/range transitions, energy conditions and failures. Store raw logs under ignored `.build/` paths. Update the release validation notes only for completed runs. Required open cases remain Production trust bootstrap, natural background CloudKit/Live Activity delivery, long BLE/restoration recovery and energy impact.
+Keep a run record with setup, timestamped evidence, callback gaps, visible ActivityKit behavior, permission/range transitions, energy conditions and failures. Store raw logs under ignored `.build/` paths.
 
 References: [Apple local network privacy](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy), [background push constraints](https://developer.apple.com/documentation/usernotifications/pushing-background-updates-to-your-app), [Live Activity constraints](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities).
