@@ -36,15 +36,7 @@ final class LidSleepController: @unchecked Sendable {
                     do { try FileManager.default.removeItem(at: journal) }
                     catch CocoaError.fileNoSuchFile { }
                 })
-            if FileManager.default.fileExists(atPath: journal.path) {
-                do {
-                    let record = try LidSleepLeaseJournal.decode(Data(contentsOf: journal))
-                    // The lease itself blocks new acquisition if it cannot
-                    // durably retire a record. A safely retired transient read
-                    // failure must not prohibit a later explicit user session.
-                    _ = lease.recover(journal: record)
-                } catch { recoveryFailed = true }
-            }
+            recover()
             let timer = DispatchSource.makeTimerSource(queue: queue)
             timer.schedule(deadline: .distantFuture)
             timer.setEventHandler { [weak self] in
@@ -57,8 +49,28 @@ final class LidSleepController: @unchecked Sendable {
         }
     }
 
+    /// Ends what an earlier helper process left behind.
+    private func recover() {
+        recoveryFailed = false
+        guard FileManager.default.fileExists(atPath: journal.path) else { return }
+        do {
+            let data = try Data(contentsOf: journal)
+            if let record = try? LidSleepLeaseJournal.decode(data) {
+                // The lease itself blocks new acquisition if it cannot
+                // durably retire a record. A safely retired transient read
+                // failure must not prohibit a later explicit user session.
+                _ = lease.recover(journal: record)
+            } else {
+                // A damaged record names no override to undo, and keeping it
+                // would refuse every closed-lid session from now on.
+                try FileManager.default.removeItem(at: journal)
+            }
+        } catch { recoveryFailed = true }
+    }
+
     func acquire(owner: UUID, session: UUID, reply: @escaping @Sendable (Int32) -> Void) {
         queue.async { [self] in
+            if recoveryFailed { recover() }
             guard !recoveryFailed else { reply(LidSleepLeaseResult.unavailable.rawValue); return }
             let result = lease.acquire(owner: owner, session: session)
             scheduleExpiry()
