@@ -36,7 +36,7 @@ An activity can end after eight hours independently of Keep Awake. Remote does n
 
 ## No notifications
 
-Allow notifications for Battistics in **System Settings › Notifications**. Keep Awake warnings also show inside the app without permission.
+Allow notifications for Battistics in **System Settings › Notifications**. Without permission, Keep Awake warnings open in a small window of their own.
 
 ## Something else
 

@@ -1847,13 +1847,19 @@
         }
       }
     },
-    "Choose low-charge and temperature alerts. macOS may ask for notification permission when an alert first arrives. Keep Awake also shows an in-app warning.": {
+    "Choose low-charge and temperature alerts. macOS may ask for notification permission when an alert first arrives. If notifications are off, Keep Awake warns in its own window.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose low-charge and temperature alerts. macOS may ask for notification permission when an alert first arrives. If notifications are off, Keep Awake warns in its own window."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Düşük şarj ve sıcaklık uyarılarını seçin. İlk uyarıda macOS bildirim izni isteyebilir. Uyanık Tut ayrıca uygulama içi uyarı gösterir."
+            "value": "Düşük şarj ve sıcaklık uyarılarını seçin. İlk uyarıda macOS bildirim izni isteyebilir. Bildirimler kapalıysa Uyanık Tut kendi penceresinde uyarır."
           }
         }
       }
@@ -2714,13 +2720,19 @@
         }
       }
     },
-    "Ending Keep Awake restores normal sleep behavior. With the lid closed, the Mac may sleep immediately. That alone does not prove a shutdown or battery fault. At very low charge, connect power before ending the session and save your work. Session Protection can warn at a chosen percentage, at least 5 points above an enabled stop level. A sudden drop may skip the warning. Notifications need macOS permission; an in-app notice is also shown.": {
+    "Ending Keep Awake restores normal sleep behavior. With the lid closed, the Mac may sleep immediately. That alone does not prove a shutdown or battery fault. At very low charge, connect power before ending the session and save your work. Session Protection can warn at a chosen percentage, at least 5 points above an enabled stop level. A sudden drop may skip the warning. Notifications need macOS permission; without it, Keep Awake warns in its own window.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ending Keep Awake restores normal sleep behavior. With the lid closed, the Mac may sleep immediately. That alone does not prove a shutdown or battery fault. At very low charge, connect power before ending the session and save your work. Session Protection can warn at a chosen percentage, at least 5 points above an enabled stop level. A sudden drop may skip the warning. Notifications need macOS permission; without it, Keep Awake warns in its own window."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uyanık Tut’u sonlandırmak normal uyku davranışını geri getirir. Kapak kapalıysa Mac hemen uyuyabilir. Bu tek başına kapanma veya pil arızası olduğunu göstermez. Şarj çok düşükse oturumu bitirmeden önce güç adaptörünü bağlayın ve çalışmanızı kaydedin. Oturum Koruması, durdurma etkinse bu seviyenin en az 5 puan üzerinde, seçtiğiniz yüzdede uyarabilir. Ani düşüş uyarıyı atlayabilir. Bildirimler macOS izni gerektirir; ayrıca uygulama içi uyarı gösterilir."
+            "value": "Uyanık Tut’u sonlandırmak normal uyku davranışını geri getirir. Kapak kapalıysa Mac hemen uyuyabilir. Bu tek başına kapanma veya pil arızası olduğunu göstermez. Şarj çok düşükse oturumu bitirmeden önce güç adaptörünü bağlayın ve çalışmanızı kaydedin. Oturum Koruması, durdurma etkinse bu seviyenin en az 5 puan üzerinde, seçtiğiniz yüzdede uyarabilir. Ani düşüş uyarıyı atlayabilir. Bildirimler macOS izni gerektirir; izin yoksa Uyanık Tut kendi penceresinde uyarır."
           }
         }
       }

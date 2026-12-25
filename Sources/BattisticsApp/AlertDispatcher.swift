@@ -25,6 +25,14 @@ final class AlertDispatcher {
         await deliverNoticeAsync(identifier: Self.identifier(for: alert), title: message.title, body: message.body)
     }
 
+    /// Whether macOS puts this app's notifications on screen. False until the
+    /// permission prompt is answered.
+    func showsOnScreen() async -> Bool {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        return [.authorized, .provisional].contains(settings.authorizationStatus)
+            && settings.alertSetting == .enabled && settings.alertStyle != .none
+    }
+
     func deliverNotice(identifier: String, title: String, body: String) {
         Task { [weak self] in
             await self?.deliverNoticeAsync(identifier: identifier, title: title, body: body)
