@@ -202,6 +202,12 @@ final class RemoteAccessModel {
                 lastCommand = answer.lastCommand
                 try await publish(force: true, quick: request.operation != .setLowPower)
                 handled = true
+                // The phone has its answer. A slow request below could outlast
+                // the time a sleep stays valid.
+                if await sleepIfRequested(by: request.id) {
+                    problem = nil
+                    return
+                }
             }
             // Alerts only need to live long enough to be pushed.
             let expired = postedEvents.filter { -$0.value.timeIntervalSinceNow > 10 * 60 }.keys
@@ -230,11 +236,13 @@ final class RemoteAccessModel {
         if let answered = lastStatus?.lastCommand?.id { await sleepIfRequested(by: answered) }
     }
 
-    private func sleepIfRequested(by commandID: String) async {
-        guard let pendingSleep, pendingSleep.commandID == commandID else { return }
+    @discardableResult
+    private func sleepIfRequested(by commandID: String) async -> Bool {
+        guard let pendingSleep, pendingSleep.commandID == commandID else { return false }
         self.pendingSleep = nil
-        guard pendingSleep.isCurrent() else { return }
+        guard pendingSleep.isCurrent() else { return false }
         try? await SystemSleep.now()
+        return true
     }
 
     private func startNearby() {
@@ -427,7 +435,7 @@ final class RemoteAccessModel {
         if awake.isChanging || sleepDisabled {
             return .init(.startFailed, String(localized: "Sleep is turned off on this Mac. Choose Allow Sleep in Battistics › Power."))
         }
-        pendingSleep = .init(commandID: request.id)
+        pendingSleep = .init(commandID: request.id, sentAt: request.sentAt)
         return nil
     }
 

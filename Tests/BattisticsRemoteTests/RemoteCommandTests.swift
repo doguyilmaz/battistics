@@ -84,12 +84,12 @@ struct RemoteCommandTests {
     }
 
     @Test func anUnansweredSleepRequestEndsWhenThePhoneStopsWaiting() {
-        let accepted = Date(timeIntervalSince1970: 1_000)
-        let sleep = RemotePendingSleep(commandID: "sleep", acceptedAt: accepted)
-        #expect(sleep.isCurrent(at: accepted))
-        #expect(sleep.isCurrent(at: accepted.addingTimeInterval(RemoteRequest.answerWait - 1)))
-        #expect(!sleep.isCurrent(at: accepted.addingTimeInterval(RemoteRequest.answerWait)))
-        #expect(!sleep.isCurrent(at: accepted.addingTimeInterval(3 * 3600)))
-        #expect(!sleep.isCurrent(at: accepted.addingTimeInterval(-3 * 3600)))
+        let sent = Date(timeIntervalSince1970: 1_000)
+        let sleep = RemotePendingSleep(commandID: "sleep", sentAt: sent)
+        #expect(sleep.isCurrent(at: sent))
+        #expect(sleep.isCurrent(at: sent.addingTimeInterval(RemoteRequest.answerWait - 1)))
+        #expect(!sleep.isCurrent(at: sent.addingTimeInterval(RemoteRequest.answerWait)))
+        #expect(!sleep.isCurrent(at: sent.addingTimeInterval(3 * 3600)))
+        #expect(!sleep.isCurrent(at: sent.addingTimeInterval(-3 * 3600)))
     }
 }

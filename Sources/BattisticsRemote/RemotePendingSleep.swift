@@ -1,19 +1,19 @@
 import Foundation
 
-/// A phone asked the Mac to sleep, and the Mac answers before it does. Once
-/// the phone has stopped waiting for that answer the request is void: a Mac
-/// that comes back online hours later must not sleep because of it, nor
-/// refuse other commands until then.
+/// A phone asked the Mac to sleep, and the Mac answers before it does. The
+/// request ends when the phone stops waiting: a Mac that comes back online
+/// hours later must not sleep because of it, nor refuse other commands until
+/// then.
 public struct RemotePendingSleep: Sendable, Equatable {
     public let commandID: String
-    private let acceptedAt: Date
+    private let sentAt: Date
 
-    public init(commandID: String, acceptedAt: Date = .now) {
+    public init(commandID: String, sentAt: Date) {
         self.commandID = commandID
-        self.acceptedAt = acceptedAt
+        self.sentAt = sentAt
     }
 
     public func isCurrent(at now: Date = .now) -> Bool {
-        abs(now.timeIntervalSince(acceptedAt)) < RemoteRequest.answerWait
+        abs(now.timeIntervalSince(sentAt)) < RemoteRequest.answerWait
     }
 }
