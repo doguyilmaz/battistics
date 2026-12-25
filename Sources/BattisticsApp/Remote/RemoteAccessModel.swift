@@ -425,10 +425,9 @@ final class RemoteAccessModel {
     private func prepareToSleep(_ request: RemoteRequest, generation: Int) async -> RemoteFailure? {
         guard commandIsCurrent(generation) else { return .init(.unavailable) }
         let sleep = RemotePendingSleep(commandID: request.id, sentAt: request.sentAt)
-        // Too late to sleep, so Keep Awake must not end for it either.
-        guard sleep.isCurrent() else {
-            return .init(.startFailed, String(localized: "The request reached the Mac too late. Try again."))
-        }
+        let tooLate = RemoteFailure(.startFailed, String(localized: "The request reached the Mac too late. Try again."))
+        // Keep Awake must not end for a sleep that will not follow.
+        guard sleep.isCurrent() else { return tooLate }
         if awake.isActive || awake.isChanging { awake.stop(reason: .phone) }
         let deadline = Date.now.addingTimeInterval(10)
         while awake.isChanging, Date.now < deadline, commandIsCurrent(generation) {
@@ -440,6 +439,7 @@ final class RemoteAccessModel {
         if awake.isChanging || sleepDisabled {
             return .init(.startFailed, String(localized: "Sleep is turned off on this Mac. Choose Allow Sleep in Battistics › Power."))
         }
+        guard sleep.isCurrent() else { return tooLate }
         pendingSleep = sleep
         return nil
     }
