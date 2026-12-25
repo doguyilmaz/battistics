@@ -71,7 +71,7 @@ The iOS device menu has **iPhone Duo outer** and **iPhone Duo inner**; the **Ori
 
 Each display *and* orientation is its own deck (`duo-outer`, `duo-outer-landscape`, `duo-inner`, `duo-inner-landscape` in `slidesByDevice`), so turning a deck never rewrites your placements: portrait and landscape keep independent compositions. ZIPs go to `ios/<target>/<WxH>/<locale>/`.
 
-Duo decks have their own placements, based on the first published Duo sets and Apple's guidance. The research and its sources are in [`../iphone-duo.md`](../iphone-duo.md).
+Duo decks have their own placements, following Apple's guidance.
 
 - **Landscape decks** put the caption across the top and make the device the hero, wide enough that a two-pane capture reads. In **Hero** the device bleeds off the bottom.
 - **Portrait decks** use phone placements sized from the frame's own aspect.

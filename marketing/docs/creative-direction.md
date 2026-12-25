@@ -20,7 +20,7 @@ Battistics uses a tactile bat character, deep petrol, warm ivory, pale mint and 
 
 The opening page says Battistics is required on the Mac. The final page explains nearby local-network/Bluetooth routes, private iCloud away, the same-Apple-Account setup requirement and iOS background limits. The copy does not promise uninterrupted delivery. Readings come from sample-mode app captures, not performance or reliability measurements.
 
-The same visual system now includes universal (5244×2950), header (3840×1646) and search (3840×2560 / 1920×1280) assets in English and Turkish. They use a transparent adaptation of the accepted bat/laptop scene, short localized copy and an actual app capture in search. The seed/export scripts leave the iPhone deck unchanged.
+The same visual system now includes universal (5244×2950), header (3840×1646) and search (3840×2560 / 1920×1280) assets in English and Turkish. They use a transparent adaptation of the bat/laptop scene, short localized copy and an actual app capture in search. The seed/export scripts leave the iPhone deck unchanged.
 
 ## Typography
 

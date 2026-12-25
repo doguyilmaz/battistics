@@ -34,6 +34,7 @@ Set these once with `gh secret set <NAME>`:
 | `NOTARY_PASSWORD` | App-specific password for notarytool |
 | `SPARKLE_PRIVATE_KEY` | Sparkle EdDSA private key (see below) |
 | `MACOS_PROVISIONING_PROFILE` | Developer ID profile with iCloud and Push for `com.doguyilmaz.Battistics`, base64: `base64 -i Battistics_Developer_ID.provisionprofile \| pbcopy`. It must list the certificate in `MACOS_CERT_P12` (the one expiring in 2031); signing stops the release when it does not. The release stops without it, because the app could not reach iCloud or the iPhone app. |
+| `HOMEBREW_TAP_GITHUB_TOKEN` | Token with contents write on the Homebrew tap. Without it the release succeeds but the cask is not updated |
 
 ## The Sparkle key
 

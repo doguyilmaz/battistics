@@ -82,7 +82,7 @@ Use the default output directory for this suite's ZIP-content checks; the publis
 
 ## Honest limits
 
-- Apple's iPhone Duo bezels are not in the repository (licence) and were not used: bezel measurement and the real-bezel render/export path were verified with a synthetic bezel PNG of known geometry, not Apple's files.
+- Apple's iPhone Duo bezels are not in the repository (licence); the real-bezel path is tested with a synthetic bezel PNG of known geometry.
 - Universal creative header/search crops are centred estimates, not Apple's published crop. The art safe areas come from Apple's templates.
 
 - Chrome on a local desktop and emulated touch/viewport sizes are verified. Real iOS/Android hardware, WebKit/Firefox rendering and installed macOS system fonts on other operating systems are not covered.
