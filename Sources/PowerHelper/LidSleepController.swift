@@ -17,7 +17,13 @@ final class LidSleepController: @unchecked Sendable {
             lease = LidSleepLease(
                 read: { try SystemSleep.isDisabledSynchronously() },
                 write: { [self] disabled in
-                    _ = try Self.pmset(["-a", "disablesleep", disabled ? "1" : "0"])
+                    let arguments = ["-a", "disablesleep", disabled ? "1" : "0"]
+                    do { _ = try Self.pmset(arguments) } catch {
+                        // The lease never replays a rollback, so one failed
+                        // call would leave the Mac unable to sleep.
+                        guard !disabled else { throw error }
+                        _ = try Self.pmset(arguments)
+                    }
                     Self.waitUntilApplied(disabled)
                     // Queued, so it runs after the lease has verified the
                     // write and dropped its session.
