@@ -100,6 +100,11 @@ public enum AlertRules {
         }
 
         if config.lowBatteryEnabled, !snapshot.externalConnected {
+            // An alert sent for a higher threshold does not count for the one set now.
+            if let last = state.lastDropNotifiedPercent, last > config.lowBatteryThreshold {
+                state.lowBatteryFired = false
+                state.lastDropNotifiedPercent = nil
+            }
             if snapshot.percent <= config.lowBatteryThreshold {
                 if !state.lowBatteryFired {
                     state.lowBatteryFired = true

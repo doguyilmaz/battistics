@@ -3,7 +3,7 @@ title: Privacy Policy
 description: What Battistics and Battistics Remote read, store and send.
 ---
 
-**Last Updated: December 17, 2026**
+**Last Updated: December 25, 2026**
 
 ## Overview
 
@@ -33,7 +33,7 @@ Battistics reads what macOS reports about the battery and power (charge, health,
 
 Sharing is off by default. When you turn on **Show this Mac in Battistics Remote**:
 
-- The Mac writes its current status to a private CloudKit database in **your own iCloud account**: its name, model and macOS version, battery readings (charge, health, cycles, capacity, power, temperature and the adapter), the last day of charge, Keep Awake state, Low Power Mode and battery protection settings, heat, whether the lid is closed, the network type and the name of the Wi‑Fi network or Personal Hotspot it is connected to.
+- The Mac writes its current status to a private CloudKit database in **your own iCloud account**: its name, model and macOS version, battery readings (charge, health, cycles, capacity, power, temperature and the adapter), the last day of charge, Keep Awake state with the name of the task that started it, such as a terminal command, Low Power Mode and battery protection settings, heat, whether the lid is closed, the network type and the name of the Wi‑Fi network or Personal Hotspot it is connected to.
 - When you ask for it on the iPhone, the Mac also adds the battery level of connected accessories and the apps using the most energy, by name.
 - Your iPhone reads that status and writes short-lived commands back, such as starting or stopping Keep Awake. A command carries this iPhone’s name as it appears in the app, so the Mac can show which iPhone started a session.
 - The upcoming version-compatibility check also shares each app's version/build and required companion version. iPhone reports include its display name, a randomly generated app installation identifier and the report time. A roster stores at most eight phone reports; the interface hides reports older than 30 days, and a later report removes expired entries from that roster. The identifier is used to merge reports from the same app installation, and does not grant access to a Mac.

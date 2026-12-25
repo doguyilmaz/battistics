@@ -69,6 +69,21 @@ struct AlertRulesTests {
                 == [.lowBattery(percent: 20)])
     }
 
+    @Test func aLoweredThresholdAlertsAgain() {
+        var state = AlertState()
+        _ = AlertRules.evaluate(snapshot: snapshot(percent: 25), config: AlertConfig(lowBatteryThreshold: 25), state: &state)
+        let lowered = [22, 20, 19].map { percent in
+            AlertRules.evaluate(snapshot: snapshot(percent: percent), config: AlertConfig(lowBatteryThreshold: 20), state: &state)
+        }
+        #expect(lowered == [[], [.lowBattery(percent: 20)], []])
+
+        // Asleep while the charge passed the new threshold.
+        state = AlertState()
+        _ = AlertRules.evaluate(snapshot: snapshot(percent: 25), config: AlertConfig(lowBatteryThreshold: 25), state: &state)
+        #expect(AlertRules.evaluate(snapshot: snapshot(percent: 19), config: AlertConfig(lowBatteryThreshold: 20), state: &state)
+            == [.lowBattery(percent: 19)])
+    }
+
     @Test func savedStateKeepsAFullChargeFromAlertingAgainAfterRelaunch() throws {
         var state = AlertState()
         let config = AlertConfig()

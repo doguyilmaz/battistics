@@ -147,15 +147,16 @@ final class PowerHelperClient {
     /// explain why.
     ///
     /// Deliberately narrow: it only runs when the helper is already
-    /// registered and approved, so it can never be a first install, and the
-    /// version is recorded *before* the attempt, so a failure cannot retry
-    /// on every launch. If it does fail, the pane's existing repair state
-    /// takes over.
+    /// registered and approved, or when the app ended halfway through
+    /// replacing one, so it can never be a first install. The version is
+    /// recorded *before* the attempt, so a failure cannot retry on every
+    /// launch. If it does fail, the pane's existing repair state takes over.
     private func reregisterAfterUpdateIfNeeded() {
         let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
         let defaults = UserDefaults.standard
-        guard Self.isTeamSigned, status == .enabled,
-            defaults.string(forKey: Prefs.helperRegisteredVersion) != current
+        let isUnfinished = defaults.bool(forKey: Prefs.helperReplacementUnfinished) && status != .requiresApproval
+        guard Self.isTeamSigned, isUnfinished
+            || (status == .enabled && defaults.string(forKey: Prefs.helperRegisteredVersion) != current)
         else { return }
         defaults.set(current, forKey: Prefs.helperRegisteredVersion)
         startReplacement()
@@ -336,9 +337,11 @@ final class PowerHelperClient {
         probeID = nil
         connection?.invalidate()
         connection = nil
+        UserDefaults.standard.set(true, forKey: Prefs.helperReplacementUnfinished)
         try? await RemoteDeadline.perform(until: .now + Self.unregisterWindow) {
             try await SMAppService.daemon(plistName: Self.plistName).unregister()
         }
+        UserDefaults.standard.removeObject(forKey: Prefs.helperReplacementUnfinished)
         do {
             try register()
         } catch {
@@ -410,6 +413,7 @@ final class PowerHelperClient {
             try await SMAppService.daemon(plistName: Self.plistName).unregister()
         }
         UserDefaults.standard.removeObject(forKey: Prefs.helperRegisteredVersion)
+        UserDefaults.standard.removeObject(forKey: Prefs.helperReplacementUnfinished)
     }
 
     func openLoginItemsSettings() {

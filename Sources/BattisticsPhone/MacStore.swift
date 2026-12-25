@@ -584,6 +584,7 @@ final class MacStore {
         var request = request
         let generation = accountGeneration
         let locks = request.operation != .inspect
+        let startedInSample = isSample
         // A second change to the same Mac is refused, not queued indefinitely.
         guard pending[mac.id] == nil, locks || sending[mac.id] == nil else {
             return String(localized: "Wait for the current change to finish.", table: "RemoteSync")
@@ -599,6 +600,11 @@ final class MacStore {
                 }
             }
             guard generation == accountGeneration else { return String(localized: "Cancelled.") }
+            // A sample change must not reach a real Mac.
+            guard startedInSample == isSample else {
+                pending[mac.id] = nil
+                return String(localized: "Cancelled.")
+            }
         }
         sending[mac.id] = generation
         defer {

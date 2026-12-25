@@ -46,7 +46,7 @@ final class NotificationsTests: XCTestCase {
     @MainActor
     func testAChangeFollowsARunningAccessoryCheckAndASecondChangeIsRefused() async throws {
         let store = MacStore.shared
-        let mac = try XCTUnwrap(store.macs.first)
+        let mac = try XCTUnwrap(store.macs.first { store.readings[$0.id]?.status?.session != nil })
         async let check = store.inspect(mac)
         try await Task.sleep(for: .milliseconds(300))
         async let first = store.stop(mac)
@@ -185,7 +185,8 @@ final class NotificationsTests: XCTestCase {
     @MainActor
     func testSchedulingUpgradeAndOfflineSwitchOff() async throws {
         let center = UNUserNotificationCenter.current()
-        let granted = try await center.requestAuthorization(options: [.alert, .sound])
+        // Provisional permission needs no answer, so a fresh simulator does not wait at the prompt.
+        let granted = try await center.requestAuthorization(options: [.alert, .sound, .provisional])
         XCTAssertTrue(granted, "The simulator must grant notification permission to exercise real scheduling")
         let defaults = UserDefaults.standard
         let previous = defaults.object(forKey: Notifications.enabledKey)

@@ -27,8 +27,8 @@
 - The low battery alert on iPhone and Apple Watch shows the percentage
   again. It was missing when the Mac used Turkish region settings.
 - A closed-lid session that cannot turn sleep back on when it ends keeps
-  trying. A damaged session record is cleared instead of blocking every
-  new closed-lid session. The power helper updates with this version.
+  trying. A damaged session record is cleared and sleep turned back on,
+  instead of blocking every new closed-lid session. The power helper updates with this version.
 - iPhone sharing works again after its command record on the Mac is
   damaged.
 - The Mac's model name comes from macOS, so newer Macs show their full
