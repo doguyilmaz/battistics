@@ -6,7 +6,7 @@ name: Release
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
     # Ignored for tag pushes; keeps website-only commits from starting a release run.
     paths-ignore: ["site/**", "marketing/**"]
 
@@ -42,9 +42,15 @@ jobs:
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-  release:
+  checks:
     needs: version
     if: needs.version.outputs.version != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: [version, checks]
     runs-on: macos-26
     env:
       VERSION: ${{ needs.version.outputs.version }}
@@ -77,18 +83,18 @@ jobs:
           # Build numbers are separate integers; the marketing version remains SemVer.
           perl -0pi -e 's/CFBundleVersion: "[^"]*"/CFBundleVersion: "$ENV{GITHUB_RUN_NUMBER}"/' project.yml
 
-      - name: Core tests
-        run: swift test
-
       - name: Build signed DMG
         env:
           SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
           PROFILE_BASE64: ${{ secrets.MACOS_PROVISIONING_PROFILE }}
         run: |
-          if [ -n "$PROFILE_BASE64" ]; then
-            export PROFILE="$RUNNER_TEMP/battistics.provisionprofile"
-            echo "$PROFILE_BASE64" | base64 --decode > "$PROFILE"
+          # Without the profile the app would ship unable to reach iCloud.
+          if [ -z "$PROFILE_BASE64" ]; then
+            echo "::error::MACOS_PROVISIONING_PROFILE is unset."
+            exit 1
           fi
+          export PROFILE="$RUNNER_TEMP/battistics.provisionprofile"
+          echo "$PROFILE_BASE64" | base64 --decode > "$PROFILE"
           make dmg
 
       - name: Notarize and staple
