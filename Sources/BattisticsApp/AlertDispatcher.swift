@@ -22,7 +22,7 @@ final class AlertDispatcher {
 
     private func deliverAsync(_ alert: BatteryAlert) async {
         let message = Self.message(for: alert)
-        await deliverNoticeAsync(identifier: Self.identifier(for: alert), title: message.title, body: message.body)
+        await deliverNotice(identifier: Self.identifier(for: alert), title: message.title, body: message.body)
     }
 
     /// Whether macOS puts this app's notifications on screen. False until the
@@ -33,13 +33,9 @@ final class AlertDispatcher {
             && settings.alertSetting == .enabled && settings.alertStyle != .none
     }
 
-    func deliverNotice(identifier: String, title: String, body: String) {
-        Task { [weak self] in
-            await self?.deliverNoticeAsync(identifier: identifier, title: title, body: body)
-        }
-    }
-
-    private func deliverNoticeAsync(identifier: String, title: String, body: String) async {
+    /// Waits for the permission prompt. True once macOS has accepted the notification.
+    @discardableResult
+    func deliverNotice(identifier: String, title: String, body: String) async -> Bool {
         let center = UNUserNotificationCenter.current()
         if authorizationTask == nil {
             authorizationTask = Task {
@@ -51,7 +47,7 @@ final class AlertDispatcher {
         let settings = await center.notificationSettings()
         guard settings.authorizationStatus == .authorized
             || settings.authorizationStatus == .provisional
-        else { return }
+        else { return false }
 
         let content = UNMutableNotificationContent()
         content.title = title
@@ -61,7 +57,7 @@ final class AlertDispatcher {
         }
         let request = UNNotificationRequest(
             identifier: identifier, content: content, trigger: nil)
-        try? await center.add(request)
+        return (try? await center.add(request)) != nil
     }
 
     static func message(for alert: BatteryAlert) -> (title: String, body: String) {

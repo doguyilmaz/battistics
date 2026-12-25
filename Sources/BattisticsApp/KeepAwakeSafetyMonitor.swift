@@ -104,11 +104,13 @@ final class KeepAwakeSafetyMonitor {
             let title = String(localized: "Keep Awake needs attention")
             let category = event == .thermalWarning ? "thermal" : event == .adapterDisconnected ? "adapter" : "battery"
             lastNotice = event
-            dispatcher.deliverNotice(identifier: "battistics.keepAwake.\(category)", title: title, body: message)
+            let delivery = Task {
+                await dispatcher.deliverNotice(identifier: "battistics.keepAwake.\(category)", title: title, body: message)
+            }
             // The app's own window stands in when macOS shows no notification.
             Task {
-                let isNotified = await dispatcher.showsOnScreen()
-                guard !isNotified, active, lastNotice == event else { return }
+                if await dispatcher.showsOnScreen(), await delivery.value { return }
+                guard active, lastNotice == event else { return }
                 notice.show(sessionID: UUID().uuidString, message: message, title: title, onStop: stopSession)
             }
         }
