@@ -6,6 +6,11 @@ on:
     paths-ignore: ["site/**", "marketing/**"]
   pull_request:
     paths-ignore: ["site/**", "marketing/**"]
+  # The release runs these same jobs before it signs anything.
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -34,7 +39,16 @@ jobs:
         run: python3 scripts/test-automation.py --tour
       - name: iPhone remote integration
         run: python3 scripts/test-automation.py --remote
-      - name: Build iPhone app
+
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build and test iPhone app
         run: |
+          make gen
           xcodebuild -project Battistics.xcodeproj -scheme BattisticsPhone \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath .build/xcode build
+            -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath .build/xcode test
