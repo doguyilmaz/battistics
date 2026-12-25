@@ -167,7 +167,8 @@ final class NotificationsTests: XCTestCase {
     @MainActor
     func testSchedulingUpgradeAndOfflineSwitchOff() async throws {
         let center = UNUserNotificationCenter.current()
-        let granted = try await center.requestAuthorization(options: [.alert, .sound])
+        // Provisional permission needs no answer, so a fresh simulator does not wait at the prompt.
+        let granted = try await center.requestAuthorization(options: [.alert, .sound, .provisional])
         XCTAssertTrue(granted, "The simulator must grant notification permission to exercise real scheduling")
         let defaults = UserDefaults.standard
         let previous = defaults.object(forKey: Notifications.enabledKey)
