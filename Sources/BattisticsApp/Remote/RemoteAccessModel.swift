@@ -878,30 +878,19 @@ final class RemoteAccessModel {
         return "macOS \(version.majorVersion).\(version.minorVersion)\(version.patchVersion > 0 ? ".\(version.patchVersion)" : "")"
     }()
 
-    private static let hardwareModel = macHardwareModel()
-
-    private static func macHardwareModel() -> String? {
-        let raw = IssueReporter.hardwareModel
-        guard raw != "unknown" else { return nil }
-        let friendly: String? = switch raw {
-        case "Mac14,9", "Mac14,5": "MacBook Pro 14\""
-        case "Mac14,10", "Mac14,6": "MacBook Pro 16\""
-        case "Mac14,7": "MacBook Pro 13\""
-        case "Mac14,2": "MacBook Air 13\""
-        case "Mac14,15": "MacBook Air 15\""
-        case "Mac15,3", "Mac15,6", "Mac15,8", "Mac15,10": "MacBook Pro 14\""
-        case "Mac15,7", "Mac15,9", "Mac15,11": "MacBook Pro 16\""
-        case "Mac15,12": "MacBook Air 13\""
-        case "Mac15,13": "MacBook Air 15\""
-        case "Mac16,1", "Mac16,6", "Mac16,8": "MacBook Pro 14\""
-        case "Mac16,5", "Mac16,7": "MacBook Pro 16\""
-        default: raw.hasPrefix("MacBook") ? raw : nil
+    /// "MacBook Pro (14-inch, 2023)", as macOS names this hardware.
+    private static let hardwareModel: String? = {
+        let product = IORegistryEntryFromPath(kIOMainPortDefault, "IODeviceTree:/product")
+        defer { if product != IO_OBJECT_NULL { IOObjectRelease(product) } }
+        if product != IO_OBJECT_NULL,
+           let data = IORegistryEntryCreateCFProperty(product, "product-name" as CFString, kCFAllocatorDefault, 0)?
+            .takeRetainedValue() as? Data {
+            let name = String(decoding: data.prefix { $0 != 0 }, as: UTF8.self)
+            if !name.isEmpty { return name }
         }
-        if let friendly, friendly != raw {
-            return "\(friendly) (\(raw))"
-        }
-        return raw
-    }
+        let identifier = IssueReporter.hardwareModel
+        return identifier == "unknown" ? nil : identifier
+    }()
 }
 
 private extension RemoteAccessModel {
