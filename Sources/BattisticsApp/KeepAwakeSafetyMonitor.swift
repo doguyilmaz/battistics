@@ -111,7 +111,8 @@ final class KeepAwakeSafetyMonitor {
             Task {
                 if await dispatcher.showsOnScreen(), await delivery.value { return }
                 guard active, lastNotice == event else { return }
-                notice.show(sessionID: UUID().uuidString, message: message, title: title, onStop: stopSession)
+                // Two warnings can come at once, and the window shows one notice.
+                notice.show(sessionID: UUID().uuidString, message: warningMessage ?? message, title: title, onStop: stopSession)
             }
         }
     }
