@@ -413,6 +413,7 @@ final class PowerHelperClient {
             try await SMAppService.daemon(plistName: Self.plistName).unregister()
         }
         UserDefaults.standard.removeObject(forKey: Prefs.helperRegisteredVersion)
+        UserDefaults.standard.removeObject(forKey: Prefs.helperReplacementUnfinished)
     }
 
     func openLoginItemsSettings() {
