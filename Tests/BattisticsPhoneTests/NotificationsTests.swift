@@ -46,7 +46,7 @@ final class NotificationsTests: XCTestCase {
     @MainActor
     func testAChangeFollowsARunningAccessoryCheckAndASecondChangeIsRefused() async throws {
         let store = MacStore.shared
-        let mac = try XCTUnwrap(store.macs.first)
+        let mac = try XCTUnwrap(store.macs.first { store.readings[$0.id]?.status?.session != nil })
         async let check = store.inspect(mac)
         try await Task.sleep(for: .milliseconds(300))
         async let first = store.stop(mac)
