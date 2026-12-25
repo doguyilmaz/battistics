@@ -11,7 +11,7 @@ Checked 2026-11-16. The owner accepted the Companion screenshot series and asked
 | App Store universal creative | Complete and uploaded | 5244×2950 EN/TR, reusable alternatives in Asset Library |
 | App Store product-page header | Submitted; waiting for review | 3840×1646 EN/TR, assigned to iOS 1.1.0 localizations; both assets WAITING_FOR_REVIEW |
 | App Store search creative | Submitted; waiting for review | 3840×2560 and 1920×1280 EN/TR; large versions assigned to iOS 1.1.0 and WAITING_FOR_REVIEW |
-| App Store Connect upload/submission | Submitted; waiting for review | iOS 1.1.0 (18), 56 screenshots and four assigned creative assets; submission `ab9231f3-222a-46c3-b84d-eb2aa0d9898c`, 2026-11-16. Six creatives uploaded in total |
+| App Store Connect upload/submission | Submitted; waiting for review | iOS 1.1.0 (18), 56 screenshots and four assigned creative assets; 2026-11-16. Six creatives uploaded in total |
 
 The local screenshot ZIP is `.build/app-store-companion/battistics-remote-companion-en-tr.zip` at repository root. Selected sources and review sheets are committed; local export output can be reproduced with `scripts/export-campaign.mjs`.
 
