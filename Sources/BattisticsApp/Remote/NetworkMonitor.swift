@@ -96,18 +96,20 @@ final class NetworkMonitor: NSObject, @MainActor CLLocationManagerDelegate {
         return nil
     }
 
+    /// The one iPhone network this Mac has saved. With several there is no
+    /// telling which it is on, and the phone would take the name for its own.
     private static func readPreferredHotspotName() -> String? {
         guard let profiles = CWWiFiClient.shared().interface()?.configuration()?.networkProfiles else {
             return nil
         }
-        var candidates: [String] = []
+        var candidates: Set<String> = []
         for case let profile as CWNetworkProfile in profiles {
             if let name = profile.ssid?.trimmingCharacters(in: .whitespacesAndNewlines),
                name.localizedCaseInsensitiveContains("iPhone") {
-                candidates.append(name)
+                candidates.insert(name)
             }
         }
-        return candidates.first { $0.contains("’") || $0.contains("'") } ?? candidates.first
+        return candidates.count == 1 ? candidates.first : nil
     }
 
     nonisolated static func state(for path: NWPath) -> RemoteStatus.Network {
