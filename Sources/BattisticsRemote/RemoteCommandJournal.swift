@@ -62,11 +62,13 @@ public actor RemoteCommandJournal {
         return "\(account):\(id)"
     }
 
-    public func nextRevision() throws -> UInt64 {
+    /// Follows the clock instead of counting from one, so a Mac that lost
+    /// this file still outranks the readings phones kept from before.
+    public func nextRevision(at now: Date = .now) throws -> UInt64 {
         try load()
         guard state.revision < UInt64.max else { throw NearbyError.capacity }
         let previous = state
-        state.revision += 1
+        state.revision = max(state.revision + 1, UInt64(max(now.timeIntervalSince1970, 0)))
         do { try save() } catch { state = previous; throw error }
         return state.revision
     }
@@ -75,8 +77,11 @@ public actor RemoteCommandJournal {
         guard !loaded else { return }
         if FileManager.default.fileExists(atPath: url.path) {
             let data = try Data(contentsOf: url)
-            guard data.count <= 1024 * 1024 else { throw NearbyError.capacity }
-            state = try RemoteWire.decode(State.self, from: data)
+            // One that cannot be read is replaced by the next save. Failing
+            // here instead would keep this Mac from sharing for good.
+            if data.count <= 1024 * 1024, let saved = try? RemoteWire.decode(State.self, from: data) {
+                state = saved
+            }
         }
         loaded = true
     }
