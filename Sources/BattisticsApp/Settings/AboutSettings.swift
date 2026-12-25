@@ -86,7 +86,7 @@ struct AboutSettings: View {
                         .foregroundStyle(.secondary)
                 }
             } header: {
-                InfoHeader("Updates", info: "Battery history stays on this Mac. Optional iPhone sharing uses private iCloud and encrypted nearby Bluetooth or local-network connections. Update checks use GitHub. No analytics or tracking.")
+                InfoHeader("Updates", info: "Battery history stays on this Mac. Optional iPhone sharing sends the last 24 hours of charge and uses private iCloud and encrypted nearby Bluetooth or local-network connections. Update checks use GitHub. No analytics or tracking.")
             }
         }
         .formStyle(.grouped)

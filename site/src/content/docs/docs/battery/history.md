@@ -18,4 +18,4 @@ Charge history is kept for 400 days. Power samples are kept as recorded for 30 d
 
 ## Export and import
 
-**Settings › Data** exports the full history to CSV and imports a CSV back, for a new Mac or a fresh install. The history is a database in your user folder and never leaves the Mac.
+**Settings › Data** exports the full history to CSV and imports a CSV back, for a new Mac or a fresh install. The history is a database in your user folder. It stays on the Mac, except for the last 24 hours of charge when you turn on [iPhone sharing](/docs/iphone/).

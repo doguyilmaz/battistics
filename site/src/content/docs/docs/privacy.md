@@ -13,7 +13,7 @@ Battistics is a menu bar app for the Mac that shows battery health, power and hi
 
 - Battistics has no accounts, no analytics, no ads and no tracking.
 - Nothing is sent to us. We run no server and cannot see your data.
-- Battery history stays on your Mac. What Battistics Remote reads about your iPhone stays on your iPhone.
+- Battery history stays on your Mac, except for the last day of charge if you share the Mac with your iPhone. What Battistics Remote reads about your iPhone stays on your iPhone.
 - If you share a Mac with your iPhone, they use your private iCloud database. They can also connect over your local network or Bluetooth. These connections are encrypted and authenticated with keys shared through that database.
 
 ## Information We Collect

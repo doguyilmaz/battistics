@@ -42,7 +42,7 @@ enum TourStep: Int, CaseIterable {
         case .notifications:
             String(localized: "Choose low-charge and temperature alerts. macOS may ask for notification permission when an alert first arrives. Keep Awake also shows an in-app warning.")
         case .history:
-            String(localized: "History reveals charge, power, and temperature trends as readings accumulate. Manage recording and CSV export in Data. Your history stays on this Mac.")
+            String(localized: "History reveals charge, power, and temperature trends as readings accumulate. Manage recording and CSV export in Data. Your history stays on this Mac; iPhone sharing, when on, sends only the last 24 hours of charge.")
         case .help:
             String(localized: "Search here for built-in answers. On supported Macs, the on-device assistant can help find an answer. Replay this tour from Help anytime. Your settings have not changed.")
         }
