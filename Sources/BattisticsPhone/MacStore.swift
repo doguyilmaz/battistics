@@ -583,13 +583,23 @@ final class MacStore {
     private func send(_ request: RemoteRequest, to mac: Mac) async -> String? {
         var request = request
         let generation = accountGeneration
-        guard sending[mac.id] == nil else {
+        let locks = request.operation != .inspect
+        // A second change to the same Mac is refused, not queued indefinitely.
+        guard pending[mac.id] == nil, locks || sending[mac.id] == nil else {
             return String(localized: "Wait for the current change to finish.", table: "RemoteSync")
         }
         request.deviceName = LocalPhoneMonitor.shared.commandName
-        // A second change to the same Mac is refused, not queued indefinitely.
-        let locks = request.operation != .inspect
-        if locks { pending[mac.id] = request.operation }
+        if locks {
+            pending[mac.id] = request.operation
+            // An accessory check changes nothing, so a change follows it.
+            while sending[mac.id] != nil {
+                do { try await Task.sleep(for: .milliseconds(200)) } catch {
+                    if generation == accountGeneration { pending[mac.id] = nil }
+                    return String(localized: "Cancelled.")
+                }
+            }
+            guard generation == accountGeneration else { return String(localized: "Cancelled.") }
+        }
         sending[mac.id] = generation
         defer {
             if sending[mac.id] == generation {
