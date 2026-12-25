@@ -5911,6 +5911,23 @@
         }
       }
     },
+    "The Apple Account changed. Check the Mac before trying again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Apple Account changed. Check the Mac before trying again."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Hesabı değişti. Yeniden denemeden önce Mac’i kontrol edin."
+          }
+        }
+      }
+    },
     "The battery lasts about %@, less than the Keep Awake session." : {
       "extractionState" : "manual",
       "localizations" : {

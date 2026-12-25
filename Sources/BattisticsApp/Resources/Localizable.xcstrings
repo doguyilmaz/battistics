@@ -6846,6 +6846,23 @@
         }
       }
     },
+    "This change may already have been applied. Check the Mac before trying again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This change may already have been applied. Check the Mac before trying again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu değişiklik uygulanmış olabilir. Yeniden denemeden önce Mac’i kontrol edin."
+          }
+        }
+      }
+    },
     "This copy of Battistics is not signed for iCloud.": {
       "extractionState": "manual",
       "localizations": {
