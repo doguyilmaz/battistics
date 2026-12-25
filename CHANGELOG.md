@@ -24,6 +24,24 @@
 - Deleting the history removes everything or nothing and reports a
   failure. Switching quickly between history charts no longer shows the
   previous chart.
+- The low battery alert on iPhone and Apple Watch shows the percentage
+  again. It was missing when the Mac used Turkish region settings.
+- A closed-lid session that cannot turn sleep back on when it ends keeps
+  trying. A damaged session record is cleared instead of blocking every
+  new closed-lid session. The power helper updates with this version.
+- iPhone sharing works again after its command record on the Mac is
+  damaged.
+- The Mac's model name comes from macOS, so newer Macs show their full
+  name on the iPhone.
+- VoiceOver reads the menu bar item and the menu bar icon styles.
+- Help, the tour and the privacy page say exactly what iPhone sharing
+  sends.
+- On the iPhone: temperatures follow the phone's unit, the widget
+  countdown stops when the session ends, a Shortcut stops when its Mac
+  command fails, battery health stays empty when the Mac cannot read it,
+  and Keep Awake can be changed during an accessory check. The Personal
+  Hotspot is named only when one saved iPhone network matches.
+- Update Sparkle to 2.11.1.
 
 ## 1.6.0
 
