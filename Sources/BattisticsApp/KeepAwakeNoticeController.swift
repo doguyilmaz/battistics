@@ -7,6 +7,7 @@ final class KeepAwakeNoticeController {
     private var lastNoticedSessionID: String?
     private var pendingMessage: String?
     private var pendingTitle = String(localized: "Keep Awake stopped")
+    private var onStop: (() -> Void)?
     private var suspended = false
     private var screenLocked = false
     private var sessionInactive = false
@@ -52,7 +53,9 @@ final class KeepAwakeNoticeController {
         })
     }
 
-    func show(sessionID: String, message: String, title: String = String(localized: "Keep Awake stopped")) {
+    /// `onStop` adds a button that ends the session the notice is about.
+    func show(sessionID: String, message: String, title: String = String(localized: "Keep Awake stopped"),
+              onStop: (() -> Void)? = nil) {
         guard lastNoticedSessionID != sessionID else { return }
         lastNoticedSessionID = sessionID
         panel?.close()
@@ -60,6 +63,7 @@ final class KeepAwakeNoticeController {
         suspended = false
         pendingMessage = message
         pendingTitle = title
+        self.onStop = onStop
         presentPendingNotice()
     }
 
@@ -68,6 +72,12 @@ final class KeepAwakeNoticeController {
         suspended = false
         panel?.close()
         panel = nil
+    }
+
+    @objc private func stopSession() {
+        let onStop = onStop
+        dismiss()
+        onStop?()
     }
 
     private func deferVisibleNotice() {
@@ -89,14 +99,8 @@ final class KeepAwakeNoticeController {
             return
         }
         guard let message = pendingMessage else { return }
-        let detailFont = NSFont.systemFont(ofSize: 13)
-        let detailBounds = (message as NSString).boundingRect(
-            with: NSSize(width: 366, height: CGFloat.greatestFiniteMagnitude),
-            options: [.usesLineFragmentOrigin, .usesFontLeading],
-            attributes: [.font: detailFont])
-        let contentHeight = max(134, ceil(detailBounds.height) + 68)
         let panel = KeepAwakeNoticePanel(
-            contentRect: NSRect(x: 0, y: 0, width: 410, height: contentHeight),
+            contentRect: NSRect(x: 0, y: 0, width: 410, height: 100),
             styleMask: [.titled, .closable, .nonactivatingPanel, .utilityWindow],
             backing: .buffered, defer: false)
         panel.title = "Battistics"
@@ -107,28 +111,38 @@ final class KeepAwakeNoticeController {
         panel.animationBehavior = .utilityWindow
         panel.titleVisibility = .hidden
         panel.titlebarAppearsTransparent = true
+        // Only closing works here.
+        panel.standardWindowButton(.miniaturizeButton)?.isHidden = true
+        panel.standardWindowButton(.zoomButton)?.isHidden = true
 
         let title = NSTextField(labelWithString: pendingTitle)
         title.font = .systemFont(ofSize: 15, weight: .semibold)
         let detail = NSTextField(wrappingLabelWithString: message)
-        detail.font = detailFont
+        detail.font = .systemFont(ofSize: 13)
         detail.textColor = .secondaryLabelColor
         detail.maximumNumberOfLines = 0
-        let text = NSStackView(views: [title, detail])
-        text.orientation = .vertical
-        text.alignment = .leading
-        text.spacing = 8
-        text.translatesAutoresizingMaskIntoConstraints = false
-        if let content = panel.contentView {
-            content.addSubview(text)
-            NSLayoutConstraint.activate([
-                detail.widthAnchor.constraint(equalTo: text.widthAnchor),
-                text.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 22),
-                text.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -22),
-                text.topAnchor.constraint(equalTo: content.topAnchor, constant: 16),
-                text.bottomAnchor.constraint(lessThanOrEqualTo: content.bottomAnchor, constant: -16),
-            ])
+        detail.preferredMaxLayoutWidth = 366
+        let stack = NSStackView(views: [title, detail])
+        stack.orientation = .vertical
+        stack.alignment = .trailing
+        stack.spacing = 8
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        for label in [title, detail] { label.widthAnchor.constraint(equalToConstant: 366).isActive = true }
+        if onStop != nil {
+            stack.addArrangedSubview(NSButton(title: String(localized: "Stop Keep Awake"),
+                                              target: self, action: #selector(stopSession)))
+            stack.setCustomSpacing(16, after: detail)
         }
+        let content = NSView()
+        content.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 22),
+            stack.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -22),
+            stack.topAnchor.constraint(equalTo: content.topAnchor, constant: 4),
+            stack.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -20),
+        ])
+        panel.contentView = content
+        panel.setContentSize(content.fittingSize)
         if let screen = NSScreen.main ?? NSScreen.screens.first {
             let visible = screen.visibleFrame
             panel.setFrameTopLeftPoint(NSPoint(x: visible.maxX - panel.frame.width - 24, y: visible.maxY - 24))
@@ -136,5 +150,10 @@ final class KeepAwakeNoticeController {
         self.panel = panel
         pendingMessage = nil
         panel.orderFrontRegardless()
+        // The panel never takes focus, so VoiceOver would not notice it.
+        NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested, userInfo: [
+            .announcement: "\(pendingTitle). \(message)",
+            .priority: NSAccessibilityPriorityLevel.high.rawValue,
+        ])
     }
 }

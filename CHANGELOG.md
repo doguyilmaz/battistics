@@ -41,6 +41,9 @@
   command fails, battery health stays empty when the Mac cannot read it,
   and Keep Awake can be changed during an accessory check. The Personal
   Hotspot is named only when one saved iPhone network matches.
+- A Keep Awake warning no longer opens a window next to its notification.
+  The window opens only when macOS shows no notifications for Battistics,
+  and it can stop the session.
 - Update Sparkle to 2.11.1.
 
 ## 1.6.0

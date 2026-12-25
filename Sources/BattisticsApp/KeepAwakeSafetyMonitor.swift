@@ -16,6 +16,7 @@ final class KeepAwakeSafetyMonitor {
     private(set) var batteryWarningActive = false
     @ObservationIgnored var onStop: ((KeepAwakeSafetyPolicy.Event) -> Void)?
     @ObservationIgnored var isUnattended: () -> Bool = { false }
+    @ObservationIgnored var stopSession: () -> Void = {}
     @ObservationIgnored private var policy = KeepAwakeSafetyPolicy()
     @ObservationIgnored private var active = false
     @ObservationIgnored private var thermalObserver: NSObjectProtocol?
@@ -90,20 +91,29 @@ final class KeepAwakeSafetyMonitor {
         case .adapterDisconnected: !adapterWarningActive
         default: !batteryWarningActive
         }
-        if shouldDismiss { notice.dismiss() }
+        if shouldDismiss {
+            notice.dismiss()
+            lastNotice = nil
+        }
         for event in events {
             if event.endsSession {
                 onStop?(event)
                 return
             }
             let message = Self.message(for: event)
-            // This in-app notice also works when notification permission is denied.
+            let title = String(localized: "Keep Awake needs attention")
             let category = event == .thermalWarning ? "thermal" : event == .adapterDisconnected ? "adapter" : "battery"
             lastNotice = event
-            notice.show(sessionID: UUID().uuidString, message: message,
-                        title: String(localized: "Keep Awake needs attention"))
-            dispatcher.deliverNotice(identifier: "battistics.keepAwake.\(category)",
-                                     title: String(localized: "Keep Awake needs attention"), body: message)
+            let delivery = Task {
+                await dispatcher.deliverNotice(identifier: "battistics.keepAwake.\(category)", title: title, body: message)
+            }
+            // The app's own window stands in when macOS shows no notification.
+            Task {
+                if await dispatcher.showsOnScreen(), await delivery.value { return }
+                guard active, lastNotice == event else { return }
+                // Two warnings can come at once, and the window shows one notice.
+                notice.show(sessionID: UUID().uuidString, message: warningMessage ?? message, title: title, onStop: stopSession)
+            }
         }
     }
 

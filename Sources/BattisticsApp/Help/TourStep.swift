@@ -40,7 +40,7 @@ enum TourStep: Int, CaseIterable {
         case .automation:
             String(localized: "Enable local automation to use battistics run for builds and scripts. For interactive AI work, use MCP to start and stop each task. The Terminal and MCP setup below work once this is on.")
         case .notifications:
-            String(localized: "Choose low-charge and temperature alerts. macOS may ask for notification permission when an alert first arrives. Keep Awake also shows an in-app warning.")
+            String(localized: "Choose low-charge and temperature alerts. macOS may ask for notification permission when an alert first arrives. If notifications are off, Keep Awake warns in its own window.")
         case .history:
             String(localized: "History reveals charge, power, and temperature trends as readings accumulate. Manage recording and CSV export in Data. Your history stays on this Mac; iPhone sharing, when on, sends only the last 24 hours of charge.")
         case .help:

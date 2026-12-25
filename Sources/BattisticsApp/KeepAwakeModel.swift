@@ -90,6 +90,7 @@ final class KeepAwakeModel {
             guard let self, let session = self.session else { return false }
             return Self.isUnattended(origin: self.sessionOrigin, mode: session.mode)
         }
+        safety.stopSession = { [weak self] in self?.stop() }
         safety.onStop = { [weak self] event in
             guard let self else { return }
             let id = self.sessionID ?? UUID().uuidString
