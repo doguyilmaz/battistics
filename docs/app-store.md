@@ -34,7 +34,7 @@ countdown, the Control Center control and the Shortcuts actions.
 
 `marketing/` holds the screenshot editor (`bun install`, `bun dev`). Use `-demo` for sample data. The editor exports seven screenshots in English and Turkish at four iPhone sizes. Run `bun scripts/seed-companion.mjs` from `marketing/` after changing `copy/companion.json` to regenerate the iPhone deck.
 
-The localizations in `metadata/app-info/` and `metadata/version/1.1.0/` match the November 17, 2026 release. Nearby connections require Remote 1.1.0 and Battistics 1.6.0 for Mac or later. Earlier versions continue to use iCloud.
+The localizations in `metadata/app-info/` and `metadata/version/1.1.0/` match the November 17, 2026 release. `metadata/version/1.2.0/` is for the next one. Nearby connections require Remote 1.1.0 and Battistics 1.6.0 for Mac or later. Earlier versions continue to use iCloud.
 
 ## Before submitting
 

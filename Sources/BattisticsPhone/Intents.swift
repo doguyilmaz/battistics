@@ -28,7 +28,7 @@ struct MacEntity: AppEntity {
         isAsleep = !answering && reading?.status?.sleptAt != nil
         batteryLevel = reading?.status?.battery?.percent
         isCharging = reading?.status?.battery?.isCharging ?? false
-        keepAwakeOn = answering && reading?.status?.session != nil
+        keepAwakeOn = answering && reading?.status?.session?.isActive(at: .now) == true
     }
 }
 
@@ -204,7 +204,7 @@ struct MacStatusIntent: AppIntent {
             let minutes = Int((deadline.timeIntervalSinceNow / 60).rounded(.up))
             sentences.append(String(localized: "Keep Awake is on for another \(DurationLabel.long(minutes: minutes))."))
         } else {
-            sentences.append(status.session == nil ? String(localized: "Keep Awake is off.") : String(localized: "Keep Awake is on."))
+            sentences.append(entity.keepAwakeOn ? String(localized: "Keep Awake is on.") : String(localized: "Keep Awake is off."))
         }
         return .result(value: entity, dialog: "\(sentences.joined(separator: " "))")
     }

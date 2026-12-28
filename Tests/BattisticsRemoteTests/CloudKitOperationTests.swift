@@ -260,6 +260,32 @@ struct CloudKitOperationTests {
         #expect(inbox.phones.isEmpty)
     }
 
+    @Test(arguments: [0, 1, 2])
+    func onlyTheRosterMayFailWithoutHidingACommand(failing index: Int) async throws {
+        let request = RemoteRequest(operation: .stop)
+        let cloud = RemoteCloud(operations: .init { operation in
+            if let zone = operation as? CKModifyRecordZonesOperation {
+                zone.modifyRecordZonesResultBlock?(.success(()))
+            } else if let subscription = operation as? CKModifySubscriptionsOperation {
+                subscription.modifySubscriptionsResultBlock?(.success(()))
+            } else if let read = operation as? CKFetchRecordsOperation {
+                let ids = read.recordIDs ?? []
+                let slot = CKRecord(recordType: RemoteCloud.commandType, recordID: ids[1])
+                slot.encryptedValues["payload"] = try! RemoteWire.encode(request)
+                for (position, id) in ids.enumerated() {
+                    let found: Result<CKRecord, Error> = position == 1 ? .success(slot) : .failure(CKError(.unknownItem))
+                    read.perRecordResultBlock?(id, position == index ? .failure(CKError(.internalError)) : found)
+                }
+                read.fetchRecordsResultBlock?(.failure(CKError(.partialFailure)))
+            } else { Issue.record("Unexpected operation: \(operation)") }
+        })
+        if index == 2 {
+            #expect(try await cloud.inbox(macID: "mac").command?.id == request.id)
+        } else {
+            await #expect(throws: CKError.self) { try await cloud.inbox(macID: "mac") }
+        }
+    }
+
     @Test func aTimedOutRequestCancelsTheActualSDKOperation() async {
         let entered = RemoteTestGate<CKFetchRecordsOperation>()
         let operations = CloudKitOperations { operation in

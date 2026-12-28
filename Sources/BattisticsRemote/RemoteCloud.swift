@@ -186,7 +186,7 @@ public actor RemoteCloud {
                 let statusID = CKRecord.ID(recordName: macID, zoneID: Self.zoneID)
                 let commandID = Self.commandRecordID(for: macID)
                 let phonesID = CKRecord.ID(recordName: Self.phoneRegistryRecordName(for: macID), zoneID: Self.zoneID)
-                let records = try await self.operations.records([statusID, commandID, phonesID], until: deadline)
+                let records = try await self.operations.records([statusID, commandID, phonesID], optional: phonesID, until: deadline)
                 guard generation == self.accountGeneration else { throw CancellationError() }
                 var inbox = Inbox()
                 if let record = records[statusID] {
@@ -231,10 +231,9 @@ public actor RemoteCloud {
                     let record = records[id] ?? CKRecord(recordType: Self.commandType, recordID: id)
                     guard record.recordType == Self.commandType else { throw CKError(.internalError) }
                     var registry = RemotePhoneRegistry()
-                    if records[id] != nil {
-                        guard let payload = record.encryptedValues["payload"] as? Data else { throw CKError(.internalError) }
-                        registry = try RemoteWire.decode(RemotePhoneRegistry.self, from: payload)
-                    }
+                    // One that cannot be read is replaced; every phone reports itself again.
+                    if let payload = record.encryptedValues["payload"] as? Data,
+                       let saved = try? RemoteWire.decode(RemotePhoneRegistry.self, from: payload) { registry = saved }
                     registry.record(phone)
                     record.encryptedValues["payload"] = try RemoteWire.encode(registry)
                     do {

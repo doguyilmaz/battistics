@@ -8,7 +8,9 @@ final class LidSleepController: @unchecked Sendable {
     static let shared = LidSleepController()
     private let queue = DispatchQueue(label: "Battistics.lid-sleep")
     private let journal = URL(fileURLWithPath: "/var/db/com.doguyilmaz.Battistics.lid-sleep")
-    /// Exists while a rollback is pending, so the next helper process goes on with it.
+    /// Exists from before this helper turns sleep off until it is confirmed
+    /// on again. Whatever ends a session early, a crash included, the
+    /// override is still known to be this helper's to undo.
     private let pendingRollback = URL(fileURLWithPath: "/var/db/com.doguyilmaz.Battistics.lid-sleep-rollback")
     private var lease: LidSleepLease!
     private var timer: DispatchSourceTimer?
@@ -20,12 +22,15 @@ final class LidSleepController: @unchecked Sendable {
             lease = LidSleepLease(
                 read: { try SystemSleep.isDisabledSynchronously() },
                 write: { [self] disabled in
+                    if disabled { try Data().write(to: pendingRollback) }
                     do { try setSleepDisabled(disabled) } catch {
-                        guard !disabled else { throw error }
+                        // Also for a failed attempt to turn sleep off, which
+                        // powerd may still apply late.
                         do { try setSleepDisabled(false) } catch {
                             startRollback(after: 5)
                             throw error
                         }
+                        if disabled { throw error }
                     }
                 },
                 save: { [journal] record in
@@ -36,12 +41,17 @@ final class LidSleepController: @unchecked Sendable {
                     catch CocoaError.fileNoSuchFile { }
                 })
             recover()
-            if FileManager.default.fileExists(atPath: pendingRollback.path) { startRollback(after: 0) }
+            // Written even when sleep reads as on: powerd may still be about
+            // to apply what the earlier process asked for.
+            if rollback == nil, FileManager.default.fileExists(atPath: pendingRollback.path) {
+                if (try? setSleepDisabled(false)) != nil { endRollback() } else { startRollback(after: 5) }
+            }
             let timer = DispatchSource.makeTimerSource(queue: queue)
             timer.schedule(deadline: .distantFuture)
             timer.setEventHandler { [weak self] in
                 guard let self else { return }
                 _ = self.lease.expire()
+                self.settleOverride()
                 self.scheduleExpiry()
             }
             timer.resume()
@@ -61,23 +71,28 @@ final class LidSleepController: @unchecked Sendable {
                 // failure must not prohibit a later explicit user session.
                 _ = lease.recover(journal: record)
             } else {
-                // Only a session leaves a record, so an override still on is
-                // taken for its own. Keeping the record would refuse every
-                // closed-lid session from now on.
+                // Keeping it would refuse every closed-lid session from now
+                // on. `pendingRollback` says whether the override is ours.
                 try FileManager.default.removeItem(at: journal)
-                startRollback(after: 0)
             }
         } catch { recoveryFailed = true }
     }
 
     private func setSleepDisabled(_ disabled: Bool) throws {
         _ = try Self.pmset(["-a", "disablesleep", disabled ? "1" : "0"])
-        let isApplied = Self.waitUntilApplied(disabled)
+        guard Self.waitUntilApplied(disabled) else { throw CocoaError(.fileWriteUnknown) }
         guard !disabled else { return }
-        guard isApplied else { throw CocoaError(.fileWriteUnknown) }
         // Queued, so it runs after the lease has verified the write and
         // dropped its session.
         queue.async { self.sleepIfLidClosed(attempt: 0) }
+    }
+
+    /// The lease gives up on an override it cannot read or verify. One that
+    /// may still be on without a session is undone here.
+    private func settleOverride() {
+        guard lease.expirationDate == nil, rollback == nil,
+              FileManager.default.fileExists(atPath: pendingRollback.path) else { return }
+        if (try? SystemSleep.isDisabledSynchronously()) == false { endRollback() } else { startRollback(after: 0) }
     }
 
     private func startRollback(after seconds: TimeInterval) {
@@ -116,6 +131,7 @@ final class LidSleepController: @unchecked Sendable {
             if recoveryFailed { recover() }
             guard !recoveryFailed else { reply(LidSleepLeaseResult.unavailable.rawValue); return }
             let result = lease.acquire(owner: owner, session: session)
+            settleOverride()
             scheduleExpiry()
             reply(result.rawValue)
         }
@@ -124,6 +140,7 @@ final class LidSleepController: @unchecked Sendable {
     func renew(owner: UUID, session: UUID, reply: @escaping @Sendable (Int32) -> Void) {
         queue.async { [self] in
             let result = lease.renew(owner: owner, session: session)
+            settleOverride()
             scheduleExpiry()
             reply(result.rawValue)
         }
@@ -132,6 +149,7 @@ final class LidSleepController: @unchecked Sendable {
     func release(owner: UUID, session: UUID, reply: @escaping @Sendable (Int32) -> Void) {
         queue.async { [self] in
             let result = lease.release(owner: owner, session: session)
+            settleOverride()
             scheduleExpiry()
             reply(result.rawValue)
         }
@@ -155,14 +173,21 @@ final class LidSleepController: @unchecked Sendable {
 
     /// Waits for the restore, so the process can exit right after.
     func shutdown() {
+        // launchd allows 20 seconds, the wait for the queue included, and one
+        // attempt can take seven. What is cut off stays in `pendingRollback`.
+        let deadline = Date().addingTimeInterval(10)
         queue.sync {
-            let isPending = rollback != nil
             _ = lease.shutdown()
+            settleOverride()
             // A removed helper has no next process to go on with it.
-            if isPending, (try? setSleepDisabled(false)) != nil {
-                endRollback()
-                // The one it queued would not run before the exit.
-                sleepIfLidClosed(attempt: 0)
+            while rollback != nil, Date() < deadline {
+                if (try? setSleepDisabled(false)) != nil {
+                    endRollback()
+                    // The one it queued would not run before the exit.
+                    sleepIfLidClosed(attempt: 0)
+                } else {
+                    Thread.sleep(forTimeInterval: 0.5)
+                }
             }
         }
     }
@@ -170,6 +195,7 @@ final class LidSleepController: @unchecked Sendable {
     func disconnected(owner: UUID) {
         queue.async { [self] in
             _ = lease.disconnected(owner: owner)
+            settleOverride()
             scheduleExpiry()
         }
     }
@@ -209,10 +235,11 @@ final class LidSleepController: @unchecked Sendable {
     /// the old value for someone else's change, so give powerd up to two
     /// seconds to catch up before it looks.
     private static func waitUntilApplied(_ disabled: Bool) -> Bool {
-        for _ in 0..<40 {
+        let deadline = Date().addingTimeInterval(2)
+        repeat {
             if (try? SystemSleep.isDisabledSynchronously()) == disabled { return true }
             Thread.sleep(forTimeInterval: 0.05)
-        }
+        } while Date() < deadline
         return false
     }
 

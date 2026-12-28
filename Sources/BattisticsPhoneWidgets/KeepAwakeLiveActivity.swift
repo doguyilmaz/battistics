@@ -137,7 +137,12 @@ private extension KeepAwakeActivityAttributes.ContentState {
     /// One line for the session, so the mode and the lid never contradict each other.
     var headline: String {
         switch mode {
-        case .lidClosed: lidClosed == false ? String(localized: "Ready to close lid") : String(localized: "Lid closed")
+        case .lidClosed:
+            switch lidClosed {
+            case true?: String(localized: "Lid closed")
+            case false?: String(localized: "Ready to close lid")
+            case nil: String(localized: "Keep Awake")
+            }
         case .displayOn, .displayMaySleep:
             lidClosed == true ? String(localized: "\(mode.label) · Lid closed") : mode.label
         }

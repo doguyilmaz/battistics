@@ -19,7 +19,12 @@ public actor RemoteCommandJournal {
     private struct State: Codable {
         var revision: UInt64 = 0
         var commands: [String: Entry] = [:]
+        /// Set when a damaged file was replaced. What earlier commands did is unknown.
+        var recoveredAt: Date?
     }
+
+    /// How far a phone's clock may run ahead of this Mac's.
+    private static let clockSkew: TimeInterval = 30
 
     private let url: URL
     private var state = State()
@@ -29,10 +34,10 @@ public actor RemoteCommandJournal {
 
     public func claim(_ request: RemoteRequest, accountID: String? = nil, at now: Date = .now) throws -> Admission {
         try Task.checkCancellation()
-        try load()
+        try load(at: now)
         let key = commandKey(request.id, accountID: accountID)
         let age = now.timeIntervalSince(request.sentAt)
-        guard age >= -30, age < RemoteRequest.lifetime,
+        guard age >= -Self.clockSkew, age < RemoteRequest.lifetime,
               try RemoteWire.encode(request).count <= 4096 else { throw NearbyError.staleRequest }
         if let entry = state.commands[key] {
             guard entry.request.isSameCommand(as: request) else { throw NearbyError.commandCollision }
@@ -44,6 +49,7 @@ public actor RemoteCommandJournal {
         try Task.checkCancellation()
         state.commands[key] = Entry(request: request, acceptedAt: now)
         do { try save() } catch { state = previous; throw error }
+        if let recoveredAt = state.recoveredAt, request.sentAt <= recoveredAt.addingTimeInterval(Self.clockSkew) { return .uncertain }
         return .execute
     }
 
@@ -65,7 +71,7 @@ public actor RemoteCommandJournal {
     /// Follows the clock instead of counting from one, so a Mac that lost
     /// this file still outranks the readings phones kept from before.
     public func nextRevision(at now: Date = .now) throws -> UInt64 {
-        try load()
+        try load(at: now)
         guard state.revision < UInt64.max else { throw NearbyError.capacity }
         let previous = state
         state.revision = max(state.revision + 1, UInt64(max(now.timeIntervalSince1970, 0)))
@@ -73,7 +79,7 @@ public actor RemoteCommandJournal {
         return state.revision
     }
 
-    private func load() throws {
+    private func load(at now: Date = .now) throws {
         guard !loaded else { return }
         if FileManager.default.fileExists(atPath: url.path) {
             let data = try Data(contentsOf: url)
@@ -81,6 +87,8 @@ public actor RemoteCommandJournal {
             // here instead would keep this Mac from sharing for good.
             if data.count <= 1024 * 1024, let saved = try? RemoteWire.decode(State.self, from: data) {
                 state = saved
+            } else {
+                state.recoveredAt = now
             }
         }
         loaded = true

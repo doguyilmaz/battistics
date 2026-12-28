@@ -41,8 +41,8 @@ struct CloudKitOperations: Sendable {
         return records
     }
 
-    /// Missing records are left out of the result.
-    func records(_ ids: [CKRecord.ID], until deadline: ContinuousClock.Instant) async throws -> [CKRecord.ID: CKRecord] {
+    /// Missing records are left out of the result, and so is `optional` when it cannot be read.
+    func records(_ ids: [CKRecord.ID], optional: CKRecord.ID? = nil, until deadline: ContinuousClock.Instant) async throws -> [CKRecord.ID: CKRecord] {
         let operation = CKFetchRecordsOperation(recordIDs: ids)
         let found = CloudKitBuffer<[CKRecord.ID: CKRecord]>([:])
         let failure = CloudKitBuffer<Error?>(nil)
@@ -51,6 +51,7 @@ struct CloudKitOperations: Sendable {
                 switch result {
                 case .success(let record): found.update { $0[id] = record }
                 case .failure(let error as CKError) where error.code == .unknownItem: break
+                case .failure where id == optional: break
                 case .failure(let error): failure.update { $0 = error }
                 }
             }

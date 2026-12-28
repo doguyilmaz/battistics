@@ -108,10 +108,19 @@ struct RemoteCommandJournalTests {
 
         let journal = RemoteCommandJournal(url: url)
         #expect(try await journal.nextRevision(at: now.addingTimeInterval(5)) > before)
-        let request = RemoteRequest(operation: .stop)
-        guard case .execute = try await journal.claim(request) else { Issue.record("Not admitted"); return }
-        guard case .uncertain = try await RemoteCommandJournal(url: url).claim(request) else {
+        let request = RemoteRequest(operation: .stop, sentAt: now.addingTimeInterval(36))
+        let later = now.addingTimeInterval(37)
+        guard case .execute = try await journal.claim(request, at: later) else { Issue.record("Not admitted"); return }
+        guard case .uncertain = try await RemoteCommandJournal(url: url).claim(request, at: later) else {
             Issue.record("The replaced file does not persist admissions"); return
+        }
+        // The lost file may have held their results, also after another relaunch
+        // and when the phone's clock runs ahead.
+        for (journal, offset) in [(journal, 0.0), (RemoteCommandJournal(url: url), 30)] {
+            let earlier = RemoteRequest(operation: .extend, durationMinutes: 30, sentAt: now.addingTimeInterval(offset))
+            guard case .uncertain = try await journal.claim(earlier, at: later) else {
+                Issue.record("A command from before the damage could run twice"); return
+            }
         }
     }
 

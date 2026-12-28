@@ -36,7 +36,7 @@ settings:
 settingGroups:
   # The iPhone app and its extensions must carry the same version.
   Phone:
-    MARKETING_VERSION: "1.1.0"
+    MARKETING_VERSION: "1.2.0"
     CURRENT_PROJECT_VERSION: "18"
 
 targets:
@@ -130,7 +130,7 @@ targets:
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, tr]
         CFBundleDisplayName: Battistics
-        CFBundleShortVersionString: "1.6.0"
+        CFBundleShortVersionString: "1.7.0"
         CFBundleVersion: "47"
         LSUIElement: true
         NSBluetoothAlwaysUsageDescription: >-

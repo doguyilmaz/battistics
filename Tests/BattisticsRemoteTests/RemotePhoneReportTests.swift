@@ -51,6 +51,30 @@ struct RemotePhoneReportTests {
         #expect(writes.read() == 2)
     }
 
+    @Test func anUnreadableRosterIsReplaced() async throws {
+        let phone = RemotePhoneInfo(id: UUID().uuidString, name: "Phone", app: .init(version: "1.1.0", build: "18", minimumPeerVersion: "1.6.0"))
+        let saved = CloudKitBuffer<Data?>(nil)
+        let cloud = RemoteCloud(operations: .init { operation in
+            if let zone = operation as? CKModifyRecordZonesOperation { zone.modifyRecordZonesResultBlock?(.success(())) }
+            else if let subscription = operation as? CKModifySubscriptionsOperation { subscription.modifySubscriptionsResultBlock?(.success(())) }
+            else if let read = operation as? CKFetchRecordsOperation {
+                for id in read.recordIDs ?? [] {
+                    let record = CKRecord(recordType: id.recordName == "mac" ? RemoteCloud.statusType : RemoteCloud.commandType, recordID: id)
+                    record.encryptedValues["payload"] = Data("damaged".utf8)
+                    read.perRecordResultBlock?(id, .success(record))
+                }
+                read.fetchRecordsResultBlock?(.success(()))
+            } else if let write = operation as? CKModifyRecordsOperation {
+                let record = write.recordsToSave!.first!
+                saved.update { $0 = record.encryptedValues["payload"] as? Data }
+                write.perRecordSaveBlock?(record.recordID, .success(record))
+                write.modifyRecordsResultBlock?(.success(()))
+            }
+        })
+        try await cloud.reportPhone(phone, to: "mac", accountEpoch: await cloud.accountEpoch())
+        #expect(try RemoteWire.decode(RemotePhoneRegistry.self, from: #require(saved.read())).phones.map(\.id) == [phone.id])
+    }
+
     @Test func previousAccountCannotPublishToReplacementAccount() async {
         let cloud = RemoteCloud(operations: .init { _ in Issue.record("Stale report reached the SDK") })
         let epoch = await cloud.accountEpoch()
