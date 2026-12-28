@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.0
 
 - Share companion app versions through private iCloud. The iPhone shows each
   Mac's reported version; the Mac's iPhone pane lists reporting phones and
@@ -27,10 +27,13 @@
 - The low battery alert on iPhone and Apple Watch shows the percentage
   again. It was missing when the Mac used Turkish region settings.
 - A closed-lid session that cannot turn sleep back on when it ends keeps
-  trying. A damaged session record is cleared and sleep turned back on,
+  trying, also after the power helper was interrupted or macOS did not
+  report the sleep setting. A damaged session record is cleared and sleep turned back on,
   instead of blocking every new closed-lid session. The power helper updates with this version.
 - iPhone sharing works again after its command record on the Mac is
-  damaged.
+  damaged, and a command from before the damage never runs twice.
+- Sleep Mac no longer applies when Keep Awake was started again after the
+  request.
 - The Mac's model name comes from macOS, so newer Macs show their full
   name on the iPhone.
 - VoiceOver reads the menu bar item and the menu bar icon styles.
