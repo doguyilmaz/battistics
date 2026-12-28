@@ -72,6 +72,8 @@ and notarization rejects it.
 ## Checklist before tagging
 
 - `CHANGELOG.md` has a section for the new version
+- Each changelog bullet is one line. GitHub shows every line break in the
+  release notes
 - `make test` is green
 - `make run` and a quick smoke test of the popover, dashboard and settings
 
