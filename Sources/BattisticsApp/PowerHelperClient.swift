@@ -123,6 +123,8 @@ final class PowerHelperClient {
     @ObservationIgnored private var leaseSessionID: String?
     @ObservationIgnored private var activationObserver: NSObjectProtocol?
     @ObservationIgnored private var replacement: Task<Void, Error>?
+    /// Can outlast the wait for it, and would take a newer registration with it.
+    @ObservationIgnored private var removal: Task<Void, Error>?
 
     init() {
         // Also starts the reachability probe, which reading status alone would not.
@@ -276,6 +278,8 @@ final class PowerHelperClient {
         if status != .enabled {
             do {
                 try install()
+            } catch let failure as Failure {
+                throw failure
             } catch {
                 if needsApproval { throw Failure.needsApproval }
                 let underlying = error as NSError
@@ -339,12 +343,9 @@ final class PowerHelperClient {
         connection = nil
         UserDefaults.standard.set(true, forKey: Prefs.helperReplacementUnfinished)
         do {
-            try await RemoteDeadline.perform(until: .now + Self.unregisterWindow) {
-                try await SMAppService.daemon(plistName: Self.plistName).unregister()
-            }
+            try await unregister()
         } catch is RemoteDeadline.Failure {
-            // It can still finish and would then take a new registration with
-            // it. The next launch goes on from here.
+            // The next launch or repair goes on from here.
             readStatus()
             throw Failure.unreachable
         } catch {
@@ -399,7 +400,17 @@ final class PowerHelperClient {
         try register()
     }
 
+    private func unregister() async throws {
+        let work = removal ?? Task {
+            defer { removal = nil }
+            try await SMAppService.daemon(plistName: Self.plistName).unregister()
+        }
+        removal = work
+        try await RemoteDeadline.perform(until: .now + Self.unregisterWindow) { try await work.value }
+    }
+
     private func register() throws {
+        guard removal == nil else { throw Failure.unreachable }
         // The attempt itself can move the status — a denial recorded in
         // Login Items shows up here — so re-read before reporting.
         defer { readStatus() }
@@ -419,9 +430,7 @@ final class PowerHelperClient {
         connection = nil
         defer { refreshStatus() }
         // The asynchronous one, so setting the helper up again right after is safe.
-        try await RemoteDeadline.perform(until: .now + Self.unregisterWindow) {
-            try await SMAppService.daemon(plistName: Self.plistName).unregister()
-        }
+        try await unregister()
         UserDefaults.standard.removeObject(forKey: Prefs.helperRegisteredVersion)
         UserDefaults.standard.removeObject(forKey: Prefs.helperReplacementUnfinished)
     }
