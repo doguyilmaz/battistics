@@ -533,6 +533,8 @@ final class RemoteAccessModel {
                 try await self.publish(force: force)
                 guard self.enabled, generation == self.nearbyGeneration else { return }
                 self.problem = nil
+                // The answer to a nearby request can be lost and reach the phone this way.
+                if let answered = self.lastStatus?.lastCommand?.id { await self.sleepIfRequested(by: answered) }
             } catch {
                 guard self.enabled, generation == self.nearbyGeneration else { return }
                 self.problem = Self.describe(error)
