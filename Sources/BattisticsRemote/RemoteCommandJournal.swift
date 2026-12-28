@@ -23,6 +23,9 @@ public actor RemoteCommandJournal {
         var recoveredAt: Date?
     }
 
+    /// How far a phone's clock may run ahead of this Mac's.
+    private static let clockSkew: TimeInterval = 30
+
     private let url: URL
     private var state = State()
     private var loaded = false
@@ -34,7 +37,7 @@ public actor RemoteCommandJournal {
         try load(at: now)
         let key = commandKey(request.id, accountID: accountID)
         let age = now.timeIntervalSince(request.sentAt)
-        guard age >= -30, age < RemoteRequest.lifetime,
+        guard age >= -Self.clockSkew, age < RemoteRequest.lifetime,
               try RemoteWire.encode(request).count <= 4096 else { throw NearbyError.staleRequest }
         if let entry = state.commands[key] {
             guard entry.request.isSameCommand(as: request) else { throw NearbyError.commandCollision }
@@ -46,7 +49,7 @@ public actor RemoteCommandJournal {
         try Task.checkCancellation()
         state.commands[key] = Entry(request: request, acceptedAt: now)
         do { try save() } catch { state = previous; throw error }
-        if let recoveredAt = state.recoveredAt, request.sentAt <= recoveredAt { return .uncertain }
+        if let recoveredAt = state.recoveredAt, request.sentAt <= recoveredAt.addingTimeInterval(Self.clockSkew) { return .uncertain }
         return .execute
     }
 
