@@ -8,9 +8,10 @@ public struct RemotePendingSleep: Sendable, Equatable {
     public let commandID: String
     private let sentAt: Date
 
-    public init(commandID: String, sentAt: Date) {
+    /// A phone's clock may run ahead, which must not make its request last longer.
+    public init(commandID: String, sentAt: Date, receivedAt: Date = .now) {
         self.commandID = commandID
-        self.sentAt = sentAt
+        self.sentAt = min(sentAt, receivedAt)
     }
 
     public func isCurrent(at now: Date = .now) -> Bool {

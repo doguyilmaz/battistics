@@ -202,9 +202,10 @@ final class RemoteAccessModel {
                 lastCommand = answer.lastCommand
                 try await publish(force: true, quick: request.operation != .setLowPower)
                 handled = true
-                // The phone has its answer. A slow request below could outlast
-                // the time a sleep stays valid.
-                if await sleepIfRequested(by: request.id) {
+                // The phone has its answer, unless another one was saved in its
+                // place. A slow request below could outlast the time a sleep
+                // stays valid.
+                if lastStatus?.lastCommand?.id == request.id, await sleepIfRequested(by: request.id) {
                     problem = nil
                     return
                 }
@@ -240,7 +241,8 @@ final class RemoteAccessModel {
     private func sleepIfRequested(by commandID: String) async -> Bool {
         guard let pendingSleep, pendingSleep.commandID == commandID else { return false }
         self.pendingSleep = nil
-        guard pendingSleep.isCurrent() else { return false }
+        // Keep Awake ended for this request, so a session now is a newer choice.
+        guard pendingSleep.isCurrent(), !awake.isActive, !awake.isChanging else { return false }
         try? await SystemSleep.now()
         return true
     }
@@ -377,7 +379,13 @@ final class RemoteAccessModel {
                 guard self.commandIsCurrent(generation) else { throw NearbyError.unavailable }
                 result = .init(id: request.id, failure: mayExecute ? await self.handle(request, generation: generation) : .init(.busy))
                 guard self.commandIsCurrent(generation) else { throw NearbyError.unavailable }
-                try await self.commandJournal.complete(result, accountID: accountID)
+                do {
+                    try await self.commandJournal.complete(result, accountID: accountID)
+                } catch {
+                    // The phone will hear that the outcome is unknown.
+                    if self.pendingSleep?.commandID == request.id { self.pendingSleep = nil }
+                    throw error
+                }
             }
             guard self.commandIsCurrent(generation) else { throw NearbyError.unavailable }
             self.lastCommand = result
@@ -488,6 +496,9 @@ final class RemoteAccessModel {
         alertOutbox.record(from: lastStatus, to: status)
         saveAlertOutbox()
         lastStatus = status
+        // The Mac is about to sleep for a phone, and uploads could outlast
+        // the time that stays valid. Going to sleep publishes them.
+        if let pendingSleep, pendingSleep.commandID == status.lastCommand?.id, pendingSleep.isCurrent() { return }
         for item in alertOutbox.pending {
             guard enabled, generation == nearbyGeneration else { break }
             guard let text = item.alert.pushText else { continue }
@@ -764,13 +775,19 @@ final class RemoteAccessModel {
             } catch {
                 return .init(.helperUnavailable)
             }
+            // Waiting for the helper leaves time to change either at the Mac.
+            guard closedLidAllowed else { return .init(.closedLidNotAllowed) }
+            guard !awake.isActive, !awake.isChanging, !awake.isAwaitingHelperApproval else { return .init(.busy) }
         }
         guard commandIsCurrent(generation) else { return .init(.unavailable) }
         let id = UUID().uuidString
         let name = request.senderName
         let task = awake.start(mode: mode, duration: duration, id: id, allowHelperSetup: false,
                                name: name ?? String(localized: "iPhone"), origin: .phone,
-                               authorizing: { [weak self] in self?.commandIsCurrent(generation) == true })
+                               authorizing: { [weak self] in
+                                   guard let self, self.commandIsCurrent(generation) else { return false }
+                                   return mode != .lidClosed || self.closedLidAllowed
+                               })
         await task?.value
         guard awake.sessionIdentifier == id, awake.isActive else {
             let message = awake.errorMessage ?? String(localized: "Keep Awake could not start.")
