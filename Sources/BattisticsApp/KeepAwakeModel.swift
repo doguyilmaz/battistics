@@ -521,7 +521,8 @@ final class KeepAwakeModel {
         guard let session else { return }
         if session.hasExpired(at: Date()) {
             stop(reason: .timer)
-        } else if session.mode == .lidClosed, let id = sessionID {
+        } else if session.mode == .lidClosed, !isChanging, let id = sessionID {
+            // While changing, the lease is still being taken over after an update.
             Task { await reconcileLease(sessionID: id) }
         }
     }
