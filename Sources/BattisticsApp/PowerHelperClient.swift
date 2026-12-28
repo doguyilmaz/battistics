@@ -338,12 +338,22 @@ final class PowerHelperClient {
         connection?.invalidate()
         connection = nil
         UserDefaults.standard.set(true, forKey: Prefs.helperReplacementUnfinished)
-        try? await RemoteDeadline.perform(until: .now + Self.unregisterWindow) {
-            try await SMAppService.daemon(plistName: Self.plistName).unregister()
+        do {
+            try await RemoteDeadline.perform(until: .now + Self.unregisterWindow) {
+                try await SMAppService.daemon(plistName: Self.plistName).unregister()
+            }
+        } catch is RemoteDeadline.Failure {
+            // It can still finish and would then take a new registration with
+            // it. The next launch goes on from here.
+            readStatus()
+            throw Failure.unreachable
+        } catch {
+            // Nothing was registered.
         }
+        let registration = Result { try register() }
         UserDefaults.standard.removeObject(forKey: Prefs.helperReplacementUnfinished)
         do {
-            try register()
+            try registration.get()
         } catch {
             if needsApproval { throw Failure.needsApproval }
             let underlying = error as NSError
