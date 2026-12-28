@@ -592,8 +592,14 @@ final class MacStore {
         request.deviceName = LocalPhoneMonitor.shared.commandName
         if locks {
             pending[mac.id] = request.operation
-            // An accessory check changes nothing, so a change follows it.
-            while sending[mac.id] != nil {
+            // An accessory check changes nothing, so a change follows it, but
+            // not once iOS has kept the app suspended in between.
+            let requestedAt = Date.now
+            while sending[mac.id] != nil || -requestedAt.timeIntervalSinceNow > RemoteRequest.answerWait {
+                guard -requestedAt.timeIntervalSinceNow <= RemoteRequest.answerWait else {
+                    if generation == accountGeneration { pending[mac.id] = nil }
+                    return String(localized: "Wait for the current change to finish.", table: "RemoteSync")
+                }
                 do { try await Task.sleep(for: .milliseconds(200)) } catch {
                     if generation == accountGeneration { pending[mac.id] = nil }
                     return String(localized: "Cancelled.")
