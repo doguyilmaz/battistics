@@ -41,7 +41,11 @@ final class LidSleepController: @unchecked Sendable {
                     catch CocoaError.fileNoSuchFile { }
                 })
             recover()
-            settleOverride()
+            // Written even when sleep reads as on: powerd may still be about
+            // to apply what the earlier process asked for.
+            if rollback == nil, FileManager.default.fileExists(atPath: pendingRollback.path) {
+                if (try? setSleepDisabled(false)) != nil { endRollback() } else { startRollback(after: 5) }
+            }
             let timer = DispatchSource.makeTimerSource(queue: queue)
             timer.schedule(deadline: .distantFuture)
             timer.setEventHandler { [weak self] in
@@ -67,11 +71,9 @@ final class LidSleepController: @unchecked Sendable {
                 // failure must not prohibit a later explicit user session.
                 _ = lease.recover(journal: record)
             } else {
-                // Only a session leaves a record, so an override still on is
-                // taken for its own. Keeping the record would refuse every
-                // closed-lid session from now on.
+                // Keeping it would refuse every closed-lid session from now
+                // on. `pendingRollback` says whether the override is ours.
                 try FileManager.default.removeItem(at: journal)
-                startRollback(after: 0)
             }
         } catch { recoveryFailed = true }
     }
@@ -171,9 +173,10 @@ final class LidSleepController: @unchecked Sendable {
 
     /// Waits for the restore, so the process can exit right after.
     func shutdown() {
+        // launchd allows 20 seconds, the wait for the queue included, and one
+        // attempt can take seven. What is cut off stays in `pendingRollback`.
+        let deadline = Date().addingTimeInterval(10)
         queue.sync {
-            // launchd allows 20 seconds, and one attempt can take seven.
-            let deadline = Date().addingTimeInterval(10)
             _ = lease.shutdown()
             settleOverride()
             // A removed helper has no next process to go on with it.
@@ -232,10 +235,11 @@ final class LidSleepController: @unchecked Sendable {
     /// the old value for someone else's change, so give powerd up to two
     /// seconds to catch up before it looks.
     private static func waitUntilApplied(_ disabled: Bool) -> Bool {
-        for _ in 0..<40 {
+        let deadline = Date().addingTimeInterval(2)
+        repeat {
             if (try? SystemSleep.isDisabledSynchronously()) == disabled { return true }
             Thread.sleep(forTimeInterval: 0.05)
-        }
+        } while Date() < deadline
         return false
     }
 
